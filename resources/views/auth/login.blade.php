@@ -12,11 +12,7 @@
 
         <!-- Brand -->
         <div class="relative flex items-center gap-3.5">
-            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
-                <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-                </svg>
-            </div>
+            <img src="{{ asset('images/logo-kemnaker.png') }}" alt="Logo KEMNAKER" class="h-12 w-12 shrink-0 object-contain">
             <div>
                 <p class="text-xl font-bold tracking-tight">GudangHUB</p>
                 <p class="text-xs font-medium text-brand-100">BBPVP Semarang</p>
@@ -54,11 +50,7 @@
         <div class="mx-auto w-full max-w-md">
             <!-- Header Mobile -->
             <div class="mb-8 flex items-center gap-3 lg:hidden">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-                    </svg>
-                </div>
+                <img src="{{ asset('images/logo-kemnaker.png') }}" alt="Logo KEMNAKER" class="h-10 w-10 shrink-0 object-contain">
                 <div>
                     <p class="text-lg font-bold text-slate-900">GudangHUB</p>
                     <p class="text-xs text-slate-500">BBPVP Semarang</p>
