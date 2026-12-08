@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\ExcelReferenceData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 
@@ -27,7 +28,10 @@ class FrontendPreviewController extends Controller
         $activeRole = $this->resolveRole($request);
         View::share('activeRole', $activeRole);
 
-        return view($view, array_merge(['activeRole' => $activeRole], $data));
+        return view($view, array_merge([
+            'activeRole' => $activeRole,
+            'excelSp' => ExcelReferenceData::spMetadata(),
+        ], $data));
     }
 
     public function dashboard(Request $request)
@@ -39,6 +43,9 @@ class FrontendPreviewController extends Controller
 
         return $this->render($request, 'dashboard.index', [
             'periode' => $periode,
+            'items' => ExcelReferenceData::items(),
+            'employees' => ExcelReferenceData::employees(),
+            'activities' => ExcelReferenceData::activities(),
         ]);
     }
 
@@ -50,24 +57,32 @@ class FrontendPreviewController extends Controller
     // --- Master Data ---
     public function items(Request $request)
     {
-        return $this->render($request, 'master.items.index');
+        return $this->render($request, 'master.items.index', [
+            'items' => ExcelReferenceData::items(),
+            'units' => ExcelReferenceData::units(),
+        ]);
     }
 
     public function categoriesUnits(Request $request)
     {
         return $this->render($request, 'master.categories-units.index', [
             'tab' => $request->query('tab', 'kategori'),
+            'units' => ExcelReferenceData::units(),
         ]);
     }
 
     public function suppliers(Request $request)
     {
-        return $this->render($request, 'master.suppliers.index');
+        return $this->render($request, 'master.suppliers.index', [
+            'suppliers' => ExcelReferenceData::suppliers(),
+        ]);
     }
 
     public function employees(Request $request)
     {
-        return $this->render($request, 'master.employees.index');
+        return $this->render($request, 'master.employees.index', [
+            'employees' => ExcelReferenceData::employees(),
+        ]);
     }
 
     public function locations(Request $request)
@@ -77,7 +92,10 @@ class FrontendPreviewController extends Controller
 
     public function activities(Request $request)
     {
-        return $this->render($request, 'master.activities.index');
+        return $this->render($request, 'master.activities.index', [
+            'activities' => ExcelReferenceData::activities(),
+            'kajurs' => ExcelReferenceData::kajurs(),
+        ]);
     }
 
     // --- Penerimaan Barang ---
@@ -88,28 +106,44 @@ class FrontendPreviewController extends Controller
 
     public function receiptsCreate(Request $request)
     {
-        return $this->render($request, 'receipts.create');
+        return $this->render($request, 'receipts.create', [
+            'items' => ExcelReferenceData::items(),
+            'suppliers' => ExcelReferenceData::suppliers(),
+            'warehouseStaff' => ExcelReferenceData::warehouseStaff(),
+        ]);
     }
 
     public function receiptsShow(Request $request, string $code = 'RCV-2026-0024')
     {
-        return $this->render($request, 'receipts.show', ['code' => $code]);
+        return $this->render($request, 'receipts.show', [
+            'code' => $code,
+            'items' => ExcelReferenceData::items(),
+        ]);
     }
 
     // --- Kegiatan Pelatihan & Bahan ---
     public function trainingMaterialsIndex(Request $request)
     {
-        return $this->render($request, 'training-materials.index');
+        return $this->render($request, 'training-materials.index', [
+            'items' => ExcelReferenceData::items(),
+            'activities' => ExcelReferenceData::activities(),
+        ]);
     }
 
-    public function trainingMaterialsActivityCard(Request $request, string $code = 'PLT-2026-014')
+    public function trainingMaterialsActivityCard(Request $request, string $code = 'KEG-LSP-2026')
     {
-        return $this->render($request, 'training-materials.card-activity', ['code' => $code]);
+        return $this->render($request, 'training-materials.card-activity', [
+            'code' => $code,
+            'items' => ExcelReferenceData::items(),
+        ]);
     }
 
-    public function trainingMaterialsItemCard(Request $request, string $code = 'BRG-LAS-001')
+    public function trainingMaterialsItemCard(Request $request, string $code = 'BRG-ATK-001')
     {
-        return $this->render($request, 'training-materials.card-item', ['code' => $code]);
+        return $this->render($request, 'training-materials.card-item', [
+            'code' => $code,
+            'items' => ExcelReferenceData::items(),
+        ]);
     }
 
     // --- Permintaan Barang ---
@@ -120,12 +154,19 @@ class FrontendPreviewController extends Controller
 
     public function requestsCreate(Request $request)
     {
-        return $this->render($request, 'requests.create');
+        return $this->render($request, 'requests.create', [
+            'items' => ExcelReferenceData::items(),
+            'activities' => ExcelReferenceData::activities(),
+            'kajurs' => ExcelReferenceData::kajurs(),
+        ]);
     }
 
     public function requestsShow(Request $request, string $code = 'REQ-2026-0038')
     {
-        return $this->render($request, 'requests.show', ['code' => $code]);
+        return $this->render($request, 'requests.show', [
+            'code' => $code,
+            'items' => ExcelReferenceData::items(),
+        ]);
     }
 
     // --- Pengambilan Barang ---
@@ -138,29 +179,42 @@ class FrontendPreviewController extends Controller
     {
         return $this->render($request, 'issues.create', [
             'requestCode' => $request->query('request', 'REQ-2026-0038'),
+            'items' => ExcelReferenceData::items(),
+            'warehouseStaff' => ExcelReferenceData::warehouseStaff(),
+            'kajurs' => ExcelReferenceData::kajurs(),
         ]);
     }
 
     public function issuesShow(Request $request, string $code = 'ISS-2026-0031')
     {
-        return $this->render($request, 'issues.show', ['code' => $code]);
+        return $this->render($request, 'issues.show', [
+            'code' => $code,
+            'items' => ExcelReferenceData::items(),
+        ]);
     }
 
     // --- Manajemen Stok ---
     public function stocksIndex(Request $request)
     {
-        return $this->render($request, 'stocks.index');
+        return $this->render($request, 'stocks.index', [
+            'items' => ExcelReferenceData::items(),
+        ]);
     }
 
-    public function stocksCard(Request $request, string $code = 'BRG-LAS-001')
+    public function stocksCard(Request $request, string $code = 'BRG-ATK-001')
     {
-        return $this->render($request, 'stocks.card', ['code' => $code]);
+        return $this->render($request, 'stocks.card', [
+            'code' => $code,
+            'items' => ExcelReferenceData::items(),
+        ]);
     }
 
     // --- Dokumen & Checklist Administrasi ---
     public function documentsIndex(Request $request)
     {
-        return $this->render($request, 'documents.index');
+        return $this->render($request, 'documents.index', [
+            'documents' => ExcelReferenceData::checklistDocuments(),
+        ]);
     }
 
     // --- Laporan ---
@@ -168,6 +222,7 @@ class FrontendPreviewController extends Controller
     {
         return $this->render($request, 'reports.index', [
             'kategori' => $request->query('kategori', 'stok'),
+            'items' => ExcelReferenceData::items(),
         ]);
     }
 

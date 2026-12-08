@@ -45,10 +45,13 @@
                 </thead>
                 <tbody id="audit-table-body" class="divide-y divide-slate-100">
                     @foreach([
-                        ['waktu' => '07 Des 2026 10:02:14', 'user' => 'Siti Rahmawati', 'modul' => 'Pengambilan Barang', 'aksi' => 'Posting Transaksi', 'ref' => 'ISS-2026-0031 (REQ-2026-0038)'],
-                        ['waktu' => '07 Des 2026 09:15:40', 'user' => 'Siti Rahmawati', 'modul' => 'Dokumen Administrasi', 'aksi' => 'Upload Dokumen', 'ref' => 'RCV-2026-0024 — Faktur Pengiriman'],
-                        ['waktu' => '07 Des 2026 08:48:05', 'user' => 'Andi Pratama', 'modul' => 'Permintaan Barang', 'aksi' => 'Perubahan Status', 'ref' => 'REQ-2026-0038 (Draft ke Diajukan)'],
-                        ['waktu' => '07 Des 2026 08:05:11', 'user' => 'Budi Santoso', 'modul' => 'Autentikasi', 'aksi' => 'Login', 'ref' => 'Masuk ke sistem (IP 192.168.1.24)'],
+                        ['waktu' => '07 Des 2026 10:02:14', 'user' => 'Jumadi', 'modul' => 'Pengambilan Barang', 'aksi' => 'Posting Transaksi', 'ref' => 'Penyerahan ATK LSP kepada Nur Tri Anggraini, S.Pd.'],
+                        ['waktu' => '07 Des 2026 09:15:40', 'user' => 'Jumadi', 'modul' => 'Dokumen Administrasi', 'aksi' => 'Upload Dokumen', 'ref' => 'Faktur Pengiriman - CV. Setia'],
+                        ['waktu' => '07 Des 2026 08:48:05', 'user' => 'Dwi Nugroho Susanto, S.T.', 'modul' => 'Permintaan Barang', 'aksi' => 'Perubahan Status', 'ref' => 'Permintaan Las SMAW 3G (Draft ke Diajukan)'],
+                        ['waktu' => '07 Des 2026 08:05:11', 'user' => 'Arne Saputra, S.T., M.M.', 'modul' => 'Autentikasi', 'aksi' => 'Login', 'ref' => 'Masuk ke sistem (IP 192.168.1.24)'],
+                        ['waktu' => '06 Des 2026 15:20:09', 'user' => 'Debi Hartanti, S.Pd.', 'modul' => 'Kegiatan & Bahan', 'aksi' => 'Posting Laporan Sisa', 'ref' => 'Catat sisa bahan (Form 4) kegiatan Pengadaan ATK LSP'],
+                        ['waktu' => '13 Feb 2026 09:30:11', 'user' => 'Wisnu Joko Widodo', 'modul' => 'Barang Masuk', 'aksi' => 'Posting Transaksi', 'ref' => 'Barang masuk dari CV. Setia (Pengadaan ATK LSP)'],
+                        ['waktu' => '05 Des 2026 14:05:00', 'user' => 'Wahid Sholihul Amal, S.H.I.', 'modul' => 'Permintaan Barang', 'aksi' => 'Persetujuan', 'ref' => 'Mengetahui permintaan Instalasi Listrik Bangunan'],
                     ] as $log)
                         <tr data-filter-row class="hover:bg-slate-50/60">
                             <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-700">{{ $loop->iteration }}</td>
@@ -70,7 +73,7 @@
                 </tbody>
             </table>
         </div>
-        <x-pagination :from="1" :to="4" :total="128" />
+        <x-pagination :perPage="20" :from="1" :to="7" :total="7" />
     </div>
 </div>
 
@@ -80,18 +83,18 @@
             <div class="rounded-lg border border-rose-200 bg-rose-50/50 p-3">
                 <p class="font-semibold text-rose-800 mb-1.5">Data Sebelumnya</p>
                 <pre class="overflow-x-auto font-sans text-xs text-rose-900">Status Permintaan: Diproses
-Jumlah Diambil: 0 kg
-Stok Elektroda: 205 kg</pre>
+Jumlah Diambil: 0 rim
+Stok Kertas HVS: 6 rim</pre>
             </div>
             <div class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
                 <p class="font-semibold text-emerald-800 mb-1.5">Data Sesudahnya</p>
-                <pre class="overflow-x-auto font-sans text-xs text-emerald-900">Status Permintaan: Sebagian Diambil
-Jumlah Diambil: 70 kg
-Stok Elektroda: 135 kg</pre>
+                <pre class="overflow-x-auto font-sans text-xs text-emerald-900">Status Permintaan: Selesai
+Jumlah Diambil: 6 rim
+Stok Kertas HVS: 0 rim</pre>
             </div>
         </div>
         <div class="flex justify-end">
-            <button type="button" data-modal-close="modal-audit-detail" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">Tutup</button>
+            <button type="button" data-modal-close="modal-audit-detail" class="btn btn-secondary">Tutup</button>
         </div>
     </div>
 </x-modal>

@@ -7,12 +7,12 @@
 
 @section('content')
 <div class="space-y-6">
-    <x-page-header title="{{ $isPanitia ? 'Permintaan Barang Saya' : 'Daftar Permintaan Barang' }}"
-                   description="Pengajuan kebutuhan barang pelatihan maupun umum. Stok baru berkurang saat pengambilan diposting.">
+    <x-page-header title="{{ $isPanitia ? 'Permintaan Barang Saya' : 'Permintaan Barang' }}"
+                   description="Pengajuan barang dari kejuruan/bagian. Stok berkurang saat barang diserahkan pada menu Penyerahan &amp; BA.">
         <x-slot:actions>
-            <a href="{{ route('requests.create') }}"
-               class="rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700">
-                + Ajukan Permintaan
+            <a href="{{ route('requests.create') }}" class="btn btn-primary">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                <span>Ajukan Permintaan</span>
             </a>
         </x-slot:actions>
     </x-page-header>
@@ -55,17 +55,14 @@
                 </thead>
                 <tbody id="requests-table-body" class="divide-y divide-slate-100">
                     @foreach([
-                        ['no' => 'REQ-2026-0038', 'tgl' => '07 Des 2026', 'jenis' => 'Kegiatan Pelatihan', 'ket' => 'Las SMAW 3G — Angkatan II', 'pemohon' => 'Andi Pratama (Teknik Las)', 'prog' => '70 / 100 unit', 'status' => 'sebagian'],
-                        ['no' => 'REQ-2026-0037', 'tgl' => '07 Des 2026', 'jenis' => 'Kegiatan Pelatihan', 'ket' => 'Instalasi Listrik Bangunan Sederhana', 'pemohon' => 'Rudi Hartono (Teknik Listrik)', 'prog' => '0 / 45 item', 'status' => 'diajukan'],
-                        ['no' => 'REQ-2026-0035', 'tgl' => '06 Des 2026', 'jenis' => 'Umum', 'ket' => 'Pemeliharaan AC Ruang Teori Gedung B', 'pemohon' => 'Subbag Umum', 'prog' => '12 / 30 pcs', 'status' => 'diproses'],
-                        ['no' => 'REQ-2026-0032', 'tgl' => '03 Des 2026', 'jenis' => 'Kegiatan Pelatihan', 'ket' => 'Tata Busana Menjahit Dasar', 'pemohon' => 'Dewi Lestari (Fashion)', 'prog' => '40 / 40 meter', 'status' => 'selesai'],
+                        ['no' => 'REQ-2026-0038', 'tgl' => '24 Feb 2026', 'jenis' => 'Kegiatan Pelatihan', 'ket' => 'Pengadaan ATK LSP', 'pemohon' => 'Nur Tri Anggraini, S.Pd. (LSP)', 'prog' => '34 / 34 item', 'status' => 'selesai'],
                     ] as $req)
                         <tr data-filter-row class="hover:bg-slate-50/60">
                             <td class="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums text-slate-700">{{ $loop->iteration }}</td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $req['tgl'] }}</td>
                             <td class="px-5 py-3.5">
                                 <a href="{{ route('requests.show', ['code' => $req['no']]) }}" class="font-medium text-slate-900 hover:text-brand-600">{{ $req['ket'] }}</a>
-                                <p class="text-xs text-slate-400">{{ $req['jenis'] }} &bull; {{ $req['pemohon'] }}</p>
+                                <p class="text-xs text-slate-400">{{ $req['jenis'] }} - {{ $req['pemohon'] }}</p>
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-600">{{ $req['prog'] }}</td>
                             <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$req['status']" /></td>
@@ -83,7 +80,7 @@
                 </tbody>
             </table>
         </div>
-        <x-pagination :from="1" :to="4" :total="38" />
+        <x-pagination :perPage="20" :from="1" :to="1" :total="1" />
     </div>
 </div>
 @endsection

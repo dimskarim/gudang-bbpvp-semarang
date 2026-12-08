@@ -9,9 +9,9 @@
 <div class="space-y-6">
     <x-page-header title="Akun Pengguna &amp; Hak Akses" description="Kelola akun login pengguna dan atur kewenangan menu per peran.">
         <x-slot:actions>
-            <button type="button" data-modal-open="modal-user"
-                    class="rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700">
-                + Tambah Akun
+            <button type="button" data-modal-open="modal-user" class="btn btn-primary">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                <span>Tambah Akun</span>
             </button>
         </x-slot:actions>
     </x-page-header>
@@ -41,9 +41,10 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach([
-                            ['username' => 'super.admin', 'nama' => 'Budi Santoso, S.Kom', 'role' => 'Super Admin', 'status' => 'aktif'],
-                            ['username' => 'admin.gudang', 'nama' => 'Siti Rahmawati, A.Md', 'role' => 'Admin Gudang', 'status' => 'aktif'],
-                            ['username' => 'panitia.las', 'nama' => 'Andi Pratama, S.T.', 'role' => 'Panitia / Petugas', 'status' => 'aktif'],
+                            ['username' => 'kabag.umum', 'nama' => 'Arne Saputra, S.T., M.M.', 'role' => 'Super Admin', 'status' => 'aktif'],
+                            ['username' => 'petugas.gudang', 'nama' => 'Jumadi', 'role' => 'Admin Gudang', 'status' => 'aktif'],
+                            ['username' => 'operator.bmn', 'nama' => 'Debi Hartanti, S.Pd.', 'role' => 'Admin Gudang', 'status' => 'aktif'],
+                            ['username' => 'pemohon.lsp', 'nama' => 'Nur Tri Anggraini, S.Pd.', 'role' => 'Panitia / Petugas', 'status' => 'aktif'],
                         ] as $u)
                             <tr class="hover:bg-slate-50/60">
                                 <td class="px-5 py-3.5 tabular-nums text-slate-700">{{ $loop->iteration }}</td>
@@ -94,7 +95,7 @@
                 </table>
             </div>
             <div class="flex justify-end border-t border-slate-100 bg-slate-50/50 p-4">
-                <button type="button" data-demo-action="Pengaturan hak akses berhasil disimpan (simulasi UI)." class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white">Simpan Hak Akses</button>
+                <button type="button" data-demo-action="Pengaturan hak akses berhasil disimpan (simulasi UI)." class="btn btn-primary">Simpan Hak Akses</button>
             </div>
         @endif
     </div>
@@ -109,8 +110,8 @@
         <div><label class="block text-xs font-medium text-slate-700">Nama Lengkap *</label><input type="text" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         <div><label class="block text-xs font-medium text-slate-700">Password Awal *</label><input type="password" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         <div class="flex justify-end gap-2">
-            <button type="button" data-modal-close="modal-user" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600">Batal</button>
-            <button type="button" data-demo-action="Akun pengguna berhasil disimpan (simulasi UI)." data-close-modal="modal-user" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white">Simpan</button>
+            <button type="button" data-modal-close="modal-user" class="btn btn-secondary">Batal</button>
+            <button type="button" data-demo-action="Akun pengguna berhasil disimpan (simulasi UI)." data-close-modal="modal-user" class="btn btn-primary">Simpan</button>
         </div>
     </form>
 </x-modal>

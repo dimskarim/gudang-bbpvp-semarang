@@ -312,35 +312,216 @@ document.addEventListener('DOMContentLoaded', () => {
         toast?.classList.remove('flex');
     });
 
-    // Live client-side search & filter for preview tables
-    document.querySelectorAll('[data-filter-container]').forEach((container) => {
-        const tableId = container.getAttribute('data-filter-container');
-        const tbody = tableId ? document.getElementById(tableId) : null;
-        if (!tbody) return;
+    // Live client-side search, filter & simple pagination for preview tables
+    const tableManagers = new Map();
 
-        const searchInput = container.querySelector('[data-filter-search]');
-        const selectInputs = Array.from(container.querySelectorAll('[data-filter-select]'));
+    const getTableManager = (tbody) => {
+        if (!tbody) return null;
+        if (tableManagers.has(tbody)) return tableManagers.get(tbody);
+
+        const card = tbody.closest('.rounded-xl, .bg-white');
+        const paginationEl =
+            (tbody.id && document.querySelector(`[data-pagination-target="${tbody.id}"]`)) ||
+            card?.querySelector('[data-pagination]') ||
+            null;
+        const filterContainer =
+            (tbody.id && document.querySelector(`[data-filter-container="${tbody.id}"]`)) ||
+            card?.querySelector('[data-filter-container]') ||
+            null;
+
+        const searchInput = filterContainer?.querySelector('[data-filter-search]') || null;
+        const selectInputs = filterContainer ? Array.from(filterContainer.querySelectorAll('[data-filter-select]')) : [];
         const emptyRow = tbody.querySelector('[data-filter-empty]');
+        const perPage = Math.max(1, parseInt(paginationEl?.getAttribute('data-per-page') || '20', 10) || 20);
+        const infoEl = paginationEl?.querySelector('[data-pagination-info]') || null;
+        const buttonsEl = paginationEl?.querySelector('[data-pagination-buttons]') || null;
 
-        const applyFilters = () => {
+        const state = { currentPage: 1 };
+
+        const createChevron = (dir) => {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'h-3.5 w-3.5 shrink-0');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('stroke-width', '2');
+            svg.setAttribute('stroke', 'currentColor');
+            const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            p.setAttribute('stroke-linecap', 'round');
+            p.setAttribute('stroke-linejoin', 'round');
+            p.setAttribute('d', dir === 'prev' ? 'M15.75 19.5L8.25 12l7.5-7.5' : 'M8.25 4.5l7.5 7.5-7.5 7.5');
+            svg.appendChild(p);
+            return svg;
+        };
+
+        const makeButton = (label, { disabled = false, active = false, icon = null, onClick = null } = {}) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = disabled;
+
+            if (icon === 'prev') {
+                btn.appendChild(createChevron('prev'));
+                const span = document.createElement('span');
+                span.textContent = label;
+                btn.appendChild(span);
+            } else if (icon === 'next') {
+                const span = document.createElement('span');
+                span.textContent = label;
+                btn.appendChild(span);
+                btn.appendChild(createChevron('next'));
+            } else {
+                btn.textContent = label;
+            }
+
+            const sizeClass = icon
+                ? 'inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium transition-all duration-150'
+                : 'inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg px-2.5 text-xs font-semibold tabular-nums transition-all duration-150';
+
+            if (active) {
+                btn.className = `${sizeClass} bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-sm shadow-brand-600/25`;
+                btn.setAttribute('aria-current', 'page');
+            } else if (disabled) {
+                btn.className = `${sizeClass} border border-slate-200 bg-slate-50/70 text-slate-300 cursor-not-allowed`;
+            } else {
+                btn.className = `${sizeClass} border border-blue-200/80 bg-white text-slate-600 shadow-sm hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 active:scale-[0.97]`;
+            }
+
+            if (onClick && !disabled) {
+                btn.addEventListener('click', () => {
+                    onClick();
+                    card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                });
+            }
+            return btn;
+        };
+
+        const render = () => {
+            const allRows = Array.from(tbody.querySelectorAll('tr:not([data-filter-empty])'));
             const query = (searchInput?.value || '').trim().toLowerCase();
             const activeSelects = selectInputs.map((sel) => sel.value.trim().toLowerCase()).filter(Boolean);
-            let visibleCount = 0;
 
-            tbody.querySelectorAll('tr[data-filter-row]').forEach((row) => {
+            const matchedRows = allRows.filter((row) => {
                 const text = row.textContent.toLowerCase();
                 const matchesQuery = !query || text.includes(query);
                 const matchesSelects = activeSelects.every((val) => text.includes(val));
-                const show = matchesQuery && matchesSelects;
-                row.classList.toggle('hidden', !show);
-                if (show) visibleCount += 1;
+                return matchesQuery && matchesSelects;
             });
 
-            emptyRow?.classList.toggle('hidden', visibleCount > 0);
+            if (!paginationEl) {
+                allRows.forEach((row) => row.classList.toggle('hidden', !matchedRows.includes(row)));
+                emptyRow?.classList.toggle('hidden', matchedRows.length > 0);
+                return;
+            }
+
+            const total = matchedRows.length;
+            const totalPages = Math.max(1, Math.ceil(total / perPage));
+            if (state.currentPage > totalPages) state.currentPage = totalPages;
+            if (state.currentPage < 1) state.currentPage = 1;
+
+            const startIdx = (state.currentPage - 1) * perPage;
+            const endIdx = Math.min(startIdx + perPage, total);
+            const pageSet = new Set(matchedRows.slice(startIdx, endIdx));
+
+            allRows.forEach((row) => {
+                row.classList.toggle('hidden', !pageSet.has(row));
+            });
+
+            emptyRow?.classList.toggle('hidden', total > 0);
+
+            if (infoEl) {
+                if (total === 0) {
+                    infoEl.innerHTML = 'Tidak ada data yang ditampilkan';
+                } else {
+                    infoEl.innerHTML = `Menampilkan <span class="font-medium text-slate-700">${startIdx + 1}-${endIdx}</span> dari <span class="font-medium text-slate-700">${total}</span> data`;
+                }
+            }
+
+            if (buttonsEl) {
+                buttonsEl.innerHTML = '';
+                buttonsEl.appendChild(
+                    makeButton('Sebelumnya', {
+                        icon: 'prev',
+                        disabled: state.currentPage <= 1 || total === 0,
+                        onClick: () => {
+                            state.currentPage -= 1;
+                            render();
+                        },
+                    })
+                );
+
+                const pages = [];
+                if (totalPages <= 7) {
+                    for (let p = 1; p <= totalPages; p += 1) pages.push(p);
+                } else {
+                    const set = new Set([1, totalPages, state.currentPage - 1, state.currentPage, state.currentPage + 1]);
+                    const sorted = Array.from(set).filter((p) => p >= 1 && p <= totalPages).sort((a, b) => a - b);
+                    sorted.forEach((p, idx) => {
+                        if (idx > 0 && p - sorted[idx - 1] > 1) pages.push('...');
+                        pages.push(p);
+                    });
+                }
+
+                pages.forEach((item) => {
+                    if (item === '...') {
+                        const dots = document.createElement('span');
+                        dots.className = 'px-1.5 text-slate-400 select-none';
+                        dots.textContent = '...';
+                        buttonsEl.appendChild(dots);
+                        return;
+                    }
+                    buttonsEl.appendChild(
+                        makeButton(String(item), {
+                            active: item === state.currentPage,
+                            onClick: () => {
+                                if (state.currentPage === item) return;
+                                state.currentPage = item;
+                                render();
+                            },
+                        })
+                    );
+                });
+
+                buttonsEl.appendChild(
+                    makeButton('Berikutnya', {
+                        icon: 'next',
+                        disabled: state.currentPage >= totalPages || total === 0,
+                        onClick: () => {
+                            state.currentPage += 1;
+                            render();
+                        },
+                    })
+                );
+            }
         };
 
-        searchInput?.addEventListener('input', applyFilters);
-        selectInputs.forEach((sel) => sel.addEventListener('change', applyFilters));
+        searchInput?.addEventListener('input', () => {
+            state.currentPage = 1;
+            render();
+        });
+        selectInputs.forEach((sel) => {
+            sel.addEventListener('change', () => {
+                state.currentPage = 1;
+                render();
+            });
+        });
+
+        render();
+        const manager = { render };
+        tableManagers.set(tbody, manager);
+        return manager;
+    };
+
+    document.querySelectorAll('[data-filter-container]').forEach((container) => {
+        const tableId = container.getAttribute('data-filter-container');
+        const tbody = tableId ? document.getElementById(tableId) : container.closest('.rounded-xl, .bg-white')?.querySelector('tbody');
+        getTableManager(tbody);
+    });
+
+    document.querySelectorAll('[data-pagination]').forEach((paginationEl) => {
+        const targetId = paginationEl.getAttribute('data-pagination-target');
+        const tbody = targetId
+            ? document.getElementById(targetId)
+            : paginationEl.closest('.rounded-xl, .bg-white')?.querySelector('tbody');
+        getTableManager(tbody);
     });
 
     // Print trigger

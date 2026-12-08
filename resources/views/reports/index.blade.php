@@ -8,9 +8,9 @@
     $tabs = [
         'stok' => ['label' => 'Stok', 'subs' => ['Laporan Stok Saat Ini', 'Kartu Stok', 'Rekap Barang Masuk', 'Rekap Barang Keluar', 'Rekap Stok per Lokasi']],
         'penerimaan' => ['label' => 'Barang Masuk', 'subs' => ['Laporan Penerimaan Barang', 'Rekap Penerimaan per Penyedia', 'Rekap Penerimaan per Periode']],
-        'pelatihan' => ['label' => 'Pelatihan', 'subs' => ['Daftar Kegiatan Pelatihan', 'Daftar Bahan per Kegiatan', 'Kartu Bahan Pelatihan', 'Laporan Sisa Bahan Pelatihan']],
-        'permintaan' => ['label' => 'Permintaan', 'subs' => ['Laporan Permintaan Barang', 'Permintaan Belum Selesai', 'Permintaan Dipenuhi Sebagian', 'Riwayat Permintaan']],
-        'pengambilan' => ['label' => 'Pengambilan', 'subs' => ['Laporan Pengambilan Barang', 'Berita Acara Pengambilan', 'Rekap Pengeluaran Barang']],
+        'pelatihan' => ['label' => 'Pelatihan', 'subs' => ['Form 1: Usulan Kebutuhan Bahan', 'Form 2: Kartu Bahan Pelatihan', 'Daftar Bahan per Kegiatan', 'Form 4: Laporan Sisa Bahan (Baik/Rusak/Usang)']],
+        'permintaan' => ['label' => 'Permintaan', 'subs' => ['Form 3: Bukti Permintaan Barang', 'Permintaan Belum Selesai', 'Permintaan Dipenuhi Sebagian', 'Riwayat Permintaan']],
+        'pengambilan' => ['label' => 'Pengambilan', 'subs' => ['Berita Acara Pengambilan Barang (BA)', 'Lampiran Daftar Bahan', 'Rekap Pengeluaran Barang']],
         'master' => ['label' => 'Master Data', 'subs' => ['Daftar Barang', 'Daftar Kategori', 'Daftar Satuan', 'Daftar Penyedia', 'Daftar Lokasi Gudang']],
     ];
     $currentTab = $tabs[$kategori] ?? $tabs['stok'];
@@ -20,9 +20,12 @@
 <div class="space-y-6">
     <x-page-header title="Laporan Gudang" description="Pilih jenis laporan dan rentang tanggal, lalu cetak atau unduh ke PDF / Excel.">
         <x-slot:actions>
-            <button type="button" data-print-page class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 print:hidden">Cetak</button>
-            <button type="button" data-demo-action="Laporan {{ $currentTab['label'] }} berhasil diunduh dalam format PDF (simulasi UI)." class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 print:hidden">Unduh PDF</button>
-            <button type="button" data-demo-action="Laporan {{ $currentTab['label'] }} berhasil diunduh dalam format Excel (simulasi UI)." class="rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700 print:hidden">Unduh Excel</button>
+            <button type="button" data-print-page class="btn btn-secondary print:hidden">Cetak</button>
+            <button type="button" data-demo-action="Laporan {{ $currentTab['label'] }} berhasil diunduh dalam format PDF (simulasi UI)." class="btn btn-secondary print:hidden">Unduh PDF</button>
+            <button type="button" data-demo-action="Laporan {{ $currentTab['label'] }} berhasil diunduh dalam format Excel (simulasi UI)." class="btn btn-primary print:hidden">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                <span>Unduh Excel</span>
+            </button>
         </x-slot:actions>
     </x-page-header>
 
@@ -51,13 +54,13 @@
             </div>
             <select class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
                 <option value="">Semua Kategori / Barang</option>
-                <option>Bahan Las &amp; Fabrikasi</option>
-                <option>Komponen Listrik</option>
+                <option>Alat Tulis Kantor (ATK)</option>
+                <option>LSP BBPVP Semarang</option>
             </select>
             <select class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
                 <option value="">Semua Penyedia / Kegiatan</option>
-                <option>CV Sumber Teknik Jaya</option>
-                <option>Las SMAW 3G — Angkatan II</option>
+                <option>CV. Setia</option>
+                <option>Pengadaan ATK LSP</option>
             </select>
         </div>
 
@@ -66,42 +69,32 @@
                 <thead class="bg-slate-50/70 text-left text-xs font-medium text-slate-500">
                     <tr>
                         <th class="w-16 px-5 py-3">Nomor</th>
-                        <th class="px-5 py-3">Nama Barang / Uraian</th>
+                        <th class="px-5 py-3">Nama Barang</th>
+                        <th class="px-5 py-3">Spesifikasi</th>
                         <th class="px-5 py-3">Kategori</th>
+                        <th class="px-5 py-3">Satuan</th>
                         <th class="px-5 py-3 text-right">Masuk</th>
                         <th class="px-5 py-3 text-right">Keluar</th>
                         <th class="px-5 py-3 text-right">Sisa</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    <tr class="hover:bg-slate-50/60">
-                        <td class="px-5 py-3.5 tabular-nums text-slate-500">1</td>
-                        <td class="px-5 py-3.5 font-medium text-slate-900">Elektroda Las E6013 2.6mm</td>
-                        <td class="px-5 py-3.5 text-slate-600">Bahan Las &amp; Fabrikasi</td>
-                        <td class="px-5 py-3.5 text-right tabular-nums text-emerald-700">280 kg</td>
-                        <td class="px-5 py-3.5 text-right tabular-nums text-rose-600">145 kg</td>
-                        <td class="px-5 py-3.5 text-right tabular-nums font-semibold text-slate-900">135 kg</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/60">
-                        <td class="px-5 py-3.5 tabular-nums text-slate-500">2</td>
-                        <td class="px-5 py-3.5 font-medium text-slate-900">Pelat Baja Mild Steel 6mm</td>
-                        <td class="px-5 py-3.5 text-slate-600">Bahan Las &amp; Fabrikasi</td>
-                        <td class="px-5 py-3.5 text-right tabular-nums text-emerald-700">160 lembar</td>
-                        <td class="px-5 py-3.5 text-right tabular-nums text-rose-600">95 lembar</td>
-                        <td class="px-5 py-3.5 text-right tabular-nums font-semibold text-slate-900">65 lembar</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/60">
-                        <td class="px-5 py-3.5 tabular-nums text-slate-500">3</td>
-                        <td class="px-5 py-3.5 font-medium text-slate-900">Kabel NYM 3x2.5mm</td>
-                        <td class="px-5 py-3.5 text-slate-600">Komponen Listrik</td>
-                        <td class="px-5 py-3.5 text-right tabular-nums text-emerald-700">500 meter</td>
-                        <td class="px-5 py-3.5 text-right tabular-nums text-rose-600">120 meter</td>
-                        <td class="px-5 py-3.5 text-right tabular-nums font-semibold text-slate-900">380 meter</td>
-                    </tr>
+                    @foreach($items as $row)
+                        <tr class="hover:bg-slate-50/60">
+                            <td class="px-5 py-3.5 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
+                            <td class="px-5 py-3.5 font-medium text-slate-900">{{ $row['nama'] }}</td>
+                            <td class="px-5 py-3.5 text-slate-600">{{ $row['spek'] }}</td>
+                            <td class="px-5 py-3.5 text-slate-600">{{ $row['kat'] }}</td>
+                            <td class="px-5 py-3.5 text-slate-600">{{ $row['satuan'] }}</td>
+                            <td class="px-5 py-3.5 text-right tabular-nums text-emerald-700">{{ $row['jumlah'] }}</td>
+                            <td class="px-5 py-3.5 text-right tabular-nums text-rose-600">{{ $row['jumlah'] }}</td>
+                            <td class="px-5 py-3.5 text-right tabular-nums font-semibold text-slate-900">0</td>
+                        </tr>
+                    @endforeach
                 </tbody>
             </table>
         </div>
-        <x-pagination :from="1" :to="3" :total="148" />
+        <x-pagination :perPage="20" :from="1" :to="min(20, count($items))" :total="count($items)" />
     </div>
 </div>
 @endsection

@@ -7,9 +7,9 @@
 <div class="space-y-6">
     <x-page-header title="Data Penyedia" description="Daftar rekanan penyedia barang gudang.">
         <x-slot:actions>
-            <button type="button" data-modal-open="modal-penyedia"
-                    class="rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700">
-                + Tambah Penyedia
+            <button type="button" data-modal-open="modal-penyedia" class="btn btn-primary">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                <span>Tambah Penyedia</span>
             </button>
         </x-slot:actions>
     </x-page-header>
@@ -32,16 +32,12 @@
                     </tr>
                 </thead>
                 <tbody id="suppliers-table-body" class="divide-y divide-slate-100">
-                    @foreach([
-                        ['kode' => 'SUP-001', 'nama' => 'CV Sumber Teknik Jaya', 'alamat' => 'Jl. Majapahit No. 142, Semarang', 'kontak' => 'Hendra Wijaya', 'telp' => '024-6712345', 'email' => 'sales@sumberteknik.co.id'],
-                        ['kode' => 'SUP-002', 'nama' => 'PT Baja Pratama Mandiri', 'alamat' => 'Kawasan Industri Terboyo Blok C4, Semarang', 'kontak' => 'Dian Kusuma', 'telp' => '024-6589012', 'email' => 'order@bajapratama.id'],
-                        ['kode' => 'SUP-003', 'nama' => 'PT Kabel Nusantara', 'alamat' => 'Jl. Pemuda No. 88, Semarang', 'kontak' => 'Arif Nugroho', 'telp' => '024-3541122', 'email' => 'cs@kabelnusantara.co.id'],
-                    ] as $sup)
+                    @foreach($suppliers as $sup)
                         <tr data-filter-row class="hover:bg-slate-50/60">
                             <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-700">{{ $loop->iteration }}</td>
                             <td class="px-5 py-3.5">
                                 <p class="font-medium text-slate-900">{{ $sup['nama'] }}</p>
-                                <p class="text-xs text-slate-400">{{ $sup['alamat'] }}</p>
+                                <p class="text-xs text-slate-400">{{ $sup['ket'] ?? $sup['alamat'] }}</p>
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-slate-700">{{ $sup['kontak'] }}</td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">
@@ -59,7 +55,7 @@
                 </tbody>
             </table>
         </div>
-        <x-pagination :from="1" :to="3" :total="18" />
+        <x-pagination :perPage="20" :from="1" :to="count($suppliers)" :total="count($suppliers)" />
     </div>
 </div>
 
@@ -77,8 +73,8 @@
         <div><label class="block text-xs font-medium text-slate-700">Alamat</label><textarea rows="2" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea></div>
         <div><label class="block text-xs font-medium text-slate-700">Keterangan</label><input type="text" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         <div class="flex justify-end gap-2 pt-2">
-            <button type="button" data-modal-close="modal-penyedia" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600">Batal</button>
-            <button type="button" data-demo-action="Data penyedia berhasil disimpan (simulasi UI)." data-close-modal="modal-penyedia" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white">Simpan</button>
+            <button type="button" data-modal-close="modal-penyedia" class="btn btn-secondary">Batal</button>
+            <button type="button" data-demo-action="Data penyedia berhasil disimpan (simulasi UI)." data-close-modal="modal-penyedia" class="btn btn-primary">Simpan</button>
         </div>
     </form>
 </x-modal>

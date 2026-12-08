@@ -5,11 +5,18 @@
 
 @section('content')
 <div class="space-y-6">
-    <x-page-header title="Detail Barang Masuk — {{ $code }}" description="Rincian penerimaan barang dan status kelengkapan dokumen.">
+    <x-page-header title="Detail Barang Masuk - {{ $code }}" description="Rincian penerimaan barang dan status kelengkapan dokumen.">
         <x-slot:actions>
-            <a href="{{ route('receipts.index') }}" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 print:hidden">&larr; Kembali</a>
-            <button type="button" data-print-page class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 print:hidden">Cetak Bukti</button>
-            <button type="button" data-modal-open="modal-koreksi-penerimaan" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-amber-700 hover:bg-amber-50 print:hidden">Koreksi</button>
+            <a href="{{ route('receipts.index') }}" class="btn btn-secondary print:hidden">
+                <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+                <span>Kembali</span>
+            </a>
+            <button type="button" data-print-page class="btn btn-secondary print:hidden">
+                <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" /></svg>
+                <span>Cetak Bukti</span>
+            </button>
+            <button type="button" data-modal-open="modal-koreksi-penerimaan" class="btn btn-secondary print:hidden">Koreksi</button>
+            <a href="{{ route('requests.create') }}" class="btn btn-primary print:hidden">Buat Permintaan</a>
         </x-slot:actions>
     </x-page-header>
 
@@ -23,11 +30,12 @@
                 </div>
                 <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
                     <div><dt class="text-xs text-slate-500">Nomor Penerimaan</dt><dd class="font-semibold tabular-nums text-slate-900">{{ $code }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">Tanggal</dt><dd>07 Desember 2026</dd></div>
-                    <div><dt class="text-xs text-slate-500">Lokasi Gudang</dt><dd>Gudang Utama BBPVP</dd></div>
-                    <div><dt class="text-xs text-slate-500">Penyedia</dt><dd class="font-medium">CV Sumber Teknik Jaya</dd></div>
-                    <div><dt class="text-xs text-slate-500">No. Surat Pesanan</dt><dd>SP-088/BBPVP/XII/2026</dd></div>
-                    <div><dt class="text-xs text-slate-500">Petugas Penerima</dt><dd>Siti Rahmawati, A.Md</dd></div>
+                    <div><dt class="text-xs text-slate-500">Nomor SP</dt><dd class="font-medium tabular-nums text-slate-900">EP-01KHAHWBYSMGB6ZNNQAJN3NY4Z</dd></div>
+                    <div><dt class="text-xs text-slate-500">Tanggal Pesanan / Terima</dt><dd>13 Feb 2026 / 13 Feb 2026</dd></div>
+                    <div><dt class="text-xs text-slate-500">Nama Pekerjaan</dt><dd class="font-medium text-slate-900">Pengadaan ATK LSP</dd></div>
+                    <div><dt class="text-xs text-slate-500">Penyedia</dt><dd class="font-medium">CV. Setia</dd></div>
+                    <div><dt class="text-xs text-slate-500">Bagian / Lokasi</dt><dd>LSP - Gudang Utama BBPVP</dd></div>
+                    <div><dt class="text-xs text-slate-500">Petugas Penerima</dt><dd>Jumadi (Tim Pendukung PPK)</dd></div>
                 </dl>
             </div>
 
@@ -39,28 +47,27 @@
                     <table class="min-w-full divide-y divide-slate-100 text-sm">
                         <thead class="text-left text-xs font-medium text-slate-500">
                             <tr>
-                                <th class="px-6 py-3">Kode</th>
+                                <th class="w-16 px-6 py-3">Nomor</th>
                                 <th class="px-6 py-3">Nama Barang</th>
-                                <th class="px-6 py-3">Jumlah</th>
+                                <th class="px-6 py-3">Spesifikasi</th>
+                                <th class="px-6 py-3 text-right">Jumlah</th>
+                                <th class="px-6 py-3">Satuan</th>
                                 <th class="px-6 py-3">Harga</th>
                                 <th class="px-6 py-3">Kondisi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
-                            <tr>
-                                <td class="px-6 py-3 tabular-nums text-slate-500">BRG-LAS-001</td>
-                                <td class="px-6 py-3 font-medium text-slate-900">Elektroda Las E6013 2.6mm</td>
-                                <td class="px-6 py-3 font-medium tabular-nums">80 kg</td>
-                                <td class="px-6 py-3 tabular-nums text-slate-600">Rp 38.000</td>
-                                <td class="px-6 py-3 text-slate-500">Baik, segel utuh</td>
-                            </tr>
-                            <tr>
-                                <td class="px-6 py-3 tabular-nums text-slate-500">BRG-LAS-002</td>
-                                <td class="px-6 py-3 font-medium text-slate-900">Pelat Baja Mild Steel 6mm</td>
-                                <td class="px-6 py-3 font-medium tabular-nums">40 lembar</td>
-                                <td class="px-6 py-3 tabular-nums text-slate-600">Rp 95.000</td>
-                                <td class="px-6 py-3 text-slate-500">Baik</td>
-                            </tr>
+                            @foreach($items as $it)
+                                <tr>
+                                    <td class="px-6 py-3 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
+                                    <td class="px-6 py-3 font-medium text-slate-900">{{ $it['nama'] }}</td>
+                                    <td class="px-6 py-3 text-slate-600">{{ $it['spek'] }}</td>
+                                    <td class="px-6 py-3 text-right font-medium tabular-nums">{{ $it['jumlah'] }}</td>
+                                    <td class="px-6 py-3 text-slate-600">{{ $it['satuan'] }}</td>
+                                    <td class="px-6 py-3 tabular-nums text-slate-600">-</td>
+                                    <td class="px-6 py-3 text-slate-500">Baik</td>
+                                </tr>
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
@@ -71,14 +78,14 @@
         <div class="rounded-xl border border-slate-200/80 bg-white h-fit">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <h3 class="text-sm font-semibold text-slate-900">Checklist Dokumen</h3>
-                <span class="text-xs font-semibold tabular-nums text-amber-700">75% lengkap</span>
+                <span class="text-xs font-semibold tabular-nums text-amber-700">25% lengkap</span>
             </div>
 
             <ul class="divide-y divide-slate-100 text-sm">
                 @foreach([
-                    ['nama' => 'Surat Pesanan', 'status' => 'tersedia', 'file' => 'SP-088.pdf'],
-                    ['nama' => 'Faktur Pengiriman', 'status' => 'tersedia', 'file' => 'Faktur_CV_Sumber.pdf'],
-                    ['nama' => 'Dokumentasi Pengiriman', 'status' => 'tersedia', 'file' => 'Foto_Barang_Datang.jpg'],
+                    ['nama' => 'Surat Pesanan', 'status' => 'belum_tersedia', 'file' => null],
+                    ['nama' => 'Faktur Pengiriman', 'status' => 'belum_tersedia', 'file' => null],
+                    ['nama' => 'Dokumentasi Pengiriman', 'status' => 'tersedia', 'file' => 'DOKUMENTASI PENERIMAAN (13 Feb 2026)'],
                     ['nama' => 'BAHP Gudang', 'status' => 'belum_tersedia', 'file' => null],
                 ] as $doc)
                     <li class="px-5 py-3.5">
@@ -109,8 +116,8 @@
             <textarea rows="3" placeholder="Jelaskan selisih jumlah atau kesalahan input..." class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
         </div>
         <div class="flex justify-end gap-2">
-            <button type="button" data-modal-close="modal-koreksi-penerimaan" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600">Batal</button>
-            <button type="button" data-demo-action="Permohonan koreksi penerimaan dicatat (simulasi UI)." data-close-modal="modal-koreksi-penerimaan" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white">Simpan Koreksi</button>
+            <button type="button" data-modal-close="modal-koreksi-penerimaan" class="btn btn-secondary">Batal</button>
+            <button type="button" data-demo-action="Permohonan koreksi penerimaan dicatat (simulasi UI)." data-close-modal="modal-koreksi-penerimaan" class="btn btn-warning">Simpan Koreksi</button>
         </div>
     </form>
 </x-modal>

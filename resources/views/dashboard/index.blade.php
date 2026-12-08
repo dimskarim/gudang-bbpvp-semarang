@@ -15,15 +15,6 @@
     <x-page-header title="Ringkasan Gudang"
                    description="{{ $isPanitia ? 'Pantau status permintaan barang dan kebutuhan bahan pelatihan Anda.' : 'Ringkasan persediaan, transaksi gudang, dan hal yang perlu ditindaklanjuti.' }}">
         <x-slot:actions>
-            <form method="GET" action="{{ route('dashboard') }}" class="flex md:hidden items-center">
-                <input type="hidden" name="periode" value="{{ $periode }}">
-                <select name="role" onchange="this.form.submit()" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
-                    <option value="super_admin" @selected($activeRole === 'super_admin')>Super Admin</option>
-                    <option value="admin_gudang" @selected($activeRole === 'admin_gudang')>Admin Gudang</option>
-                    <option value="panitia" @selected($activeRole === 'panitia')>Panitia</option>
-                </select>
-            </form>
-
             <form method="GET" action="{{ route('dashboard') }}" class="flex items-center">
                 <input type="hidden" name="role" value="{{ $activeRole }}">
                 <select id="filter-periode" name="periode" onchange="this.form.submit()"
@@ -36,62 +27,88 @@
             </form>
 
             @if($isPanitia)
-                <a href="{{ route('requests.create') }}" class="rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700">
-                    + Ajukan Permintaan
+                <a href="{{ route('requests.create') }}" class="btn btn-primary">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                    <span>Ajukan Permintaan</span>
                 </a>
             @else
-                <a href="{{ route('receipts.create') }}" class="rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700">
-                    + Catat Barang Masuk
+                <a href="{{ route('receipts.create') }}" class="btn btn-primary">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                    <span>Catat Barang Masuk</span>
                 </a>
             @endif
         </x-slot:actions>
     </x-page-header>
 
-    <!-- 1 Baris Ringkasan Statistik (4 Kolom Rapi) -->
+    <!-- Alur Singkat (Ringkas & Tidak Rame) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-3 text-xs">
+        <span class="font-medium text-slate-500">Alur Kerja:</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+            @if(!$isPanitia)
+                <a href="{{ route('training-materials.index') }}" class="rounded-md px-2 py-1 font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">1. Rencana Bahan</a>
+                <svg class="h-3.5 w-3.5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                <a href="{{ route('receipts.create') }}" class="rounded-md px-2 py-1 font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">2. Barang Masuk</a>
+                <svg class="h-3.5 w-3.5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                <a href="{{ route('requests.index') }}" class="rounded-md px-2 py-1 font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">3. Permintaan</a>
+                <svg class="h-3.5 w-3.5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                <a href="{{ route('issues.index') }}" class="rounded-md px-2 py-1 font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">4. Penyerahan &amp; BA</a>
+                <svg class="h-3.5 w-3.5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                <a href="{{ route('documents.index') }}" class="rounded-md px-2 py-1 font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">5. Stok &amp; Berkas</a>
+            @else
+                <a href="{{ route('training-materials.index') }}" class="rounded-md px-2 py-1 font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">1. Rencana Bahan</a>
+                <svg class="h-3.5 w-3.5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                <a href="{{ route('requests.create') }}" class="rounded-md px-2 py-1 font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">2. Ajukan Permintaan</a>
+                <svg class="h-3.5 w-3.5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                <a href="{{ route('requests.index') }}" class="rounded-md px-2 py-1 font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">3. Riwayat &amp; Ambil Barang</a>
+            @endif
+        </div>
+    </div>
+
+    <!-- 1 Kartu Statistik Terpadu (4 Kolom Bersih) -->
     @if(!$isPanitia)
         <div class="grid grid-cols-1 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
             <a href="{{ route('stocks.index') }}" class="block p-5 transition hover:bg-slate-50/70">
-                <p class="text-xs font-medium text-slate-500">Total Stok Gudang</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">4.820</p>
-                <p class="mt-1 text-xs text-slate-400">Dari 148 jenis barang</p>
+                <p class="text-xs font-medium text-slate-500">Total Daftar Bahan</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ $excelSp['total_qty'] ?? 108 }}</p>
+                <p class="mt-1 text-xs text-slate-400">Dari {{ $excelSp['total_items'] ?? 34 }} jenis barang ATK</p>
             </a>
             <a href="{{ route('receipts.index') }}" class="block p-5 transition hover:bg-slate-50/70">
                 <p class="text-xs font-medium text-slate-500">Barang Masuk</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">24</p>
-                <p class="mt-1 text-xs text-slate-400">21 diposting, 3 draft</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">1</p>
+                <p class="mt-1 text-xs text-slate-400">CV. Setia - Pengadaan ATK LSP</p>
             </a>
             <a href="{{ route('requests.index') }}" class="block p-5 transition hover:bg-slate-50/70">
-                <p class="text-xs font-medium text-slate-500">Permintaan &amp; Pengambilan</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">38 <span class="text-sm font-normal text-slate-400">/ 31</span></p>
-                <p class="mt-1 text-xs text-amber-600">5 permintaan perlu diproses</p>
+                <p class="text-xs font-medium text-slate-500">Permintaan &amp; Penyerahan</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">1 <span class="text-sm font-normal text-slate-400">/ 1</span></p>
+                <p class="mt-1 text-xs text-slate-400">LSP, 24 Feb 2026</p>
             </a>
             <a href="{{ route('documents.index') }}" class="block p-5 transition hover:bg-slate-50/70">
-                <p class="text-xs font-medium text-slate-500">Pelatihan &amp; Dokumen</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">7 <span class="text-sm font-normal text-slate-400">aktif</span></p>
-                <p class="mt-1 text-xs text-amber-600">3 dokumen belum lengkap</p>
+                <p class="text-xs font-medium text-slate-500">Pegawai &amp; Berkas</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">173 <span class="text-sm font-normal text-slate-400">pegawai</span></p>
+                <p class="mt-1 text-xs text-brand-600">4 / 8 berkas tersedia</p>
             </a>
         </div>
     @else
         <div class="grid grid-cols-1 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
             <a href="{{ route('requests.index') }}" class="block p-5 transition hover:bg-slate-50/70">
                 <p class="text-xs font-medium text-slate-500">Permintaan Saya</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">8</p>
-                <p class="mt-1 text-xs text-slate-400">Total pengajuan periode ini</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">1</p>
+                <p class="mt-1 text-xs text-slate-400">Pengadaan ATK LSP</p>
             </a>
             <a href="{{ route('requests.index') }}" class="block p-5 transition hover:bg-slate-50/70">
                 <p class="text-xs font-medium text-slate-500">Menunggu Diproses</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">2</p>
-                <p class="mt-1 text-xs text-slate-400">Sedang disiapkan gudang</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">1</p>
+                <p class="mt-1 text-xs text-slate-400">Usulan Bahasa Jepang</p>
             </a>
             <a href="{{ route('requests.index') }}" class="block p-5 transition hover:bg-slate-50/70">
-                <p class="text-xs font-medium text-slate-500">Diambil Sebagian</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">1</p>
-                <p class="mt-1 text-xs text-amber-600">Sisa masih bisa diambil</p>
+                <p class="text-xs font-medium text-slate-500">Sudah Diambil</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">34</p>
+                <p class="mt-1 text-xs text-slate-400">Item ATK (108 unit)</p>
             </a>
             <a href="{{ route('training-materials.index') }}" class="block p-5 transition hover:bg-slate-50/70">
-                <p class="text-xs font-medium text-slate-500">Pelatihan Terkait</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">2</p>
-                <p class="mt-1 text-xs text-slate-400">Sedang berjalan</p>
+                <p class="text-xs font-medium text-slate-500">Kegiatan Aktif</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">11</p>
+                <p class="mt-1 text-xs text-slate-400">Kejuruan &amp; LSP</p>
             </a>
         </div>
     @endif
@@ -111,7 +128,7 @@
                 <table class="min-w-full divide-y divide-slate-100 text-sm">
                     <thead class="bg-slate-50/70 text-left text-xs font-medium text-slate-500">
                         <tr>
-                            <th class="px-5 py-3">Nomor</th>
+                            <th class="w-16 px-5 py-3">Nomor</th>
                             <th class="px-5 py-3">Jenis</th>
                             <th class="px-5 py-3">Keterangan</th>
                             <th class="px-5 py-3">Status</th>
@@ -120,33 +137,31 @@
                     <tbody class="divide-y divide-slate-100">
                         @if($isPanitia)
                             @foreach([
-                                ['no' => 'REQ-2026-0038', 'jenis' => 'Pelatihan', 'ket' => 'Las SMAW 3G — Elektroda E6013 (70/100 kg)', 'status' => 'sebagian'],
-                                ['no' => 'REQ-2026-0037', 'jenis' => 'Pelatihan', 'ket' => 'Instalasi Listrik Bangunan (45 item)', 'status' => 'diajukan'],
-                                ['no' => 'REQ-2026-0032', 'jenis' => 'Pelatihan', 'ket' => 'Tata Busana Menjahit Dasar (40 meter)', 'status' => 'selesai'],
+                                ['no' => 'REQ-2026-0038', 'jenis' => 'Pengadaan LSP', 'ket' => 'Pengadaan ATK LSP - 34 item (108 unit) diterima LSP', 'status' => 'selesai'],
+                                ['no' => 'REQ-2026-0037', 'jenis' => 'Pelatihan', 'ket' => 'Program Pelatihan Bahasa Jepang (usulan kebutuhan bahan)', 'status' => 'diajukan'],
                             ] as $row)
                                 <tr class="hover:bg-slate-50/60">
-                                    <td class="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums">
-                                        <a href="{{ route('requests.show', ['code' => $row['no']]) }}" class="text-slate-900 hover:text-brand-600">{{ $row['no'] }}</a>
-                                    </td>
+                                    <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
                                     <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $row['jenis'] }}</td>
-                                    <td class="px-5 py-3.5 text-slate-700">{{ $row['ket'] }}</td>
+                                    <td class="px-5 py-3.5">
+                                        <a href="{{ route('requests.show', ['code' => $row['no']]) }}" class="font-medium text-slate-800 hover:text-brand-600">{{ $row['ket'] }}</a>
+                                    </td>
                                     <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$row['status']" /></td>
                                 </tr>
                             @endforeach
                         @else
                             @foreach([
-                                ['no' => 'ISS-2026-0031', 'jenis' => 'Pengambilan', 'ket' => 'Las SMAW 3G — Elektroda E6013 (70 kg)', 'status' => 'diposting', 'url' => route('issues.show', ['code' => 'ISS-2026-0031'])],
-                                ['no' => 'REQ-2026-0038', 'jenis' => 'Permintaan', 'ket' => 'Las SMAW 3G — Praktik Minggu II (70/100)', 'status' => 'sebagian', 'url' => route('requests.show', ['code' => 'REQ-2026-0038'])],
-                                ['no' => 'RCV-2026-0024', 'jenis' => 'Barang Masuk', 'ket' => 'CV Sumber Teknik Jaya (120 item)', 'status' => 'diposting', 'url' => route('receipts.show', ['code' => 'RCV-2026-0024'])],
-                                ['no' => 'REQ-2026-0037', 'jenis' => 'Permintaan', 'ket' => 'Instalasi Listrik Bangunan Sederhana', 'status' => 'diajukan', 'url' => route('requests.show', ['code' => 'REQ-2026-0037'])],
-                                ['no' => 'RCV-2026-0023', 'jenis' => 'Barang Masuk', 'ket' => 'PT Kabel Nusantara (belum masuk stok)', 'status' => 'draft', 'url' => route('receipts.show', ['code' => 'RCV-2026-0023'])],
+                                ['jenis' => 'Pengambilan', 'ket' => 'Pengadaan ATK LSP diserahkan ke Nur Tri Anggraini, S.Pd.', 'status' => 'diposting', 'url' => route('issues.show', ['code' => 'ISS-2026-0031'])],
+                                ['jenis' => 'Permintaan', 'ket' => 'Pengadaan ATK LSP (34 item, Bagian LSP)', 'status' => 'selesai', 'url' => route('requests.show', ['code' => 'REQ-2026-0038'])],
+                                ['jenis' => 'Barang Masuk', 'ket' => 'CV. Setia - Pengadaan ATK LSP (34 item, 108 unit)', 'status' => 'diposting', 'url' => route('receipts.show', ['code' => 'RCV-2026-0024'])],
+                                ['jenis' => 'Rencana Bahan', 'ket' => 'Program Pelatihan Bahasa Jepang (Usulan Form 1)', 'status' => 'rencana', 'url' => route('training-materials.index')],
                             ] as $row)
                                 <tr class="hover:bg-slate-50/60">
-                                    <td class="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums">
-                                        <a href="{{ $row['url'] }}" class="text-slate-900 hover:text-brand-600">{{ $row['no'] }}</a>
-                                    </td>
+                                    <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
                                     <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $row['jenis'] }}</td>
-                                    <td class="px-5 py-3.5 text-slate-700">{{ $row['ket'] }}</td>
+                                    <td class="px-5 py-3.5">
+                                        <a href="{{ $row['url'] }}" class="font-medium text-slate-800 hover:text-brand-600">{{ $row['ket'] }}</a>
+                                    </td>
                                     <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$row['status']" /></td>
                                 </tr>
                             @endforeach
@@ -162,23 +177,22 @@
                 <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
                     <h3 class="text-sm font-semibold text-slate-900">Tindak Lanjut</h3>
                     <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs" role="tablist">
-                        <button type="button" data-dash-tab="permintaan" class="dash-tab-btn rounded-md bg-white px-2.5 py-1 font-medium text-slate-900 shadow-sm">Permintaan</button>
-                        <button type="button" data-dash-tab="dokumen" class="dash-tab-btn rounded-md px-2.5 py-1 font-medium text-slate-500 hover:text-slate-800">Dokumen</button>
-                        <button type="button" data-dash-tab="pelatihan" class="dash-tab-btn rounded-md px-2.5 py-1 font-medium text-slate-500 hover:text-slate-800">Pelatihan</button>
+                        <button type="button" data-dash-tab="permintaan" class="dash-tab-btn rounded-md bg-brand-600 px-2.5 py-1 font-medium text-white shadow-sm">Permintaan</button>
+                        <button type="button" data-dash-tab="dokumen" class="dash-tab-btn rounded-md px-2.5 py-1 font-medium text-slate-600 hover:text-brand-700">Dokumen</button>
+                        <button type="button" data-dash-tab="pelatihan" class="dash-tab-btn rounded-md px-2.5 py-1 font-medium text-slate-600 hover:text-brand-700">Pelatihan</button>
                     </div>
                 </div>
 
                 <!-- Tab 1: Permintaan -->
                 <div id="dash-panel-permintaan" class="dash-tab-panel divide-y divide-slate-100">
                     @foreach([
-                        ['no' => 'REQ-2026-0038', 'ket' => 'Las SMAW 3G (70/100 unit)', 'status' => 'sebagian', 'cta' => 'Keluarkan Sisa'],
-                        ['no' => 'REQ-2026-0037', 'ket' => 'Instalasi Listrik (45 item)', 'status' => 'diajukan', 'cta' => 'Siapkan'],
-                        ['no' => 'REQ-2026-0035', 'ket' => 'Pemeliharaan AC (12/30 pcs)', 'status' => 'diproses', 'cta' => 'Lanjutkan'],
+                        ['no' => 'REQ-2026-0038', 'judul' => 'Pengadaan ATK LSP', 'ket' => '34/34 item dipenuhi (Nur Tri Anggraini, S.Pd.)', 'status' => 'selesai', 'cta' => 'Detail'],
+                        ['no' => 'REQ-2026-0037', 'judul' => 'Program Pelatihan Bahasa Jepang', 'ket' => 'Kejuruan Bahasa (menunggu permintaan)', 'status' => 'diajukan', 'cta' => 'Proses'],
                     ] as $req)
                         <div class="flex items-center justify-between gap-3 px-5 py-3.5">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-sm font-medium tabular-nums text-slate-900">{{ $req['no'] }}</span>
+                                    <span class="truncate text-sm font-medium text-slate-900">{{ $req['judul'] }}</span>
                                     <x-status-badge :status="$req['status']" />
                                 </div>
                                 <p class="mt-0.5 truncate text-xs text-slate-500">{{ $req['ket'] }}</p>
@@ -191,13 +205,13 @@
                 <!-- Tab 2: Dokumen -->
                 <div id="dash-panel-dokumen" class="dash-tab-panel hidden divide-y divide-slate-100">
                     @foreach([
-                        ['trx' => 'RCV-2026-0024', 'ket' => 'Kurang: BAHP Gudang (75%)'],
-                        ['trx' => 'ISS-2026-0031', 'ket' => 'Kurang: Foto Pengambilan (50%)'],
-                        ['trx' => 'RCV-2026-0022', 'ket' => 'Kurang: Faktur & Dokumentasi (50%)'],
+                        ['judul' => 'Surat Pesanan & Faktur Pengiriman', 'ket' => 'Pengadaan ATK LSP - CV. Setia (Belum tersedia)'],
+                        ['judul' => 'Permohonan Pengambilan (Bagian/Kejuruan)', 'ket' => 'Pengadaan ATK LSP - Bagian LSP (Belum tersedia)'],
+                        ['judul' => 'BAHP Gudang', 'ket' => 'Pengadaan ATK LSP (Belum diunggah)'],
                     ] as $doc)
                         <div class="flex items-center justify-between gap-3 px-5 py-3.5">
                             <div class="min-w-0">
-                                <p class="text-sm font-medium tabular-nums text-slate-900">{{ $doc['trx'] }}</p>
+                                <p class="truncate text-sm font-medium text-slate-900">{{ $doc['judul'] }}</p>
                                 <p class="mt-0.5 truncate text-xs text-amber-600">{{ $doc['ket'] }}</p>
                             </div>
                             <a href="{{ route('documents.index') }}" class="shrink-0 text-xs font-medium text-brand-600 hover:underline">Upload</a>
@@ -208,9 +222,9 @@
                 <!-- Tab 3: Pelatihan -->
                 <div id="dash-panel-pelatihan" class="dash-tab-panel hidden divide-y divide-slate-100">
                     @foreach([
-                        ['nama' => 'Las SMAW 3G — Angkatan II', 'ket' => 'Teknik Las • 74% terpenuhi'],
-                        ['nama' => 'Instalasi Listrik Bangunan', 'ket' => 'Teknik Listrik • 45% terpenuhi'],
-                        ['nama' => 'Tata Busana Menjahit Dasar', 'ket' => 'Fashion • 92% terpenuhi'],
+                        ['nama' => 'Pengadaan ATK LSP', 'ket' => 'LSP, 34 item terpenuhi'],
+                        ['nama' => 'Program Pelatihan Bahasa Jepang', 'ket' => 'BAHASA, Rosa Galuh Kristanti, S.Pd.'],
+                        ['nama' => 'Kegiatan Kejuruan Las', 'ket' => 'LAS, Dwi Nugroho Susanto, S.T.'],
                     ] as $act)
                         <div class="flex items-center justify-between gap-3 px-5 py-3.5">
                             <div class="min-w-0">
@@ -228,8 +242,8 @@
                 </div>
                 <div class="divide-y divide-slate-100">
                     @foreach([
-                        ['nama' => 'Las SMAW 3G — Angkatan II', 'ket' => '74% terpenuhi • 8 item tersisa'],
-                        ['nama' => 'Las GMAW Dasar — Angkatan I', 'ket' => '100% terpenuhi'],
+                        ['nama' => 'Pengadaan ATK LSP', 'ket' => '34/34 item telah diambil (24 Feb 2026)'],
+                        ['nama' => 'Program Pelatihan Bahasa Jepang', 'ket' => 'Perencanaan Form 1'],
                     ] as $act)
                         <div class="px-5 py-4">
                             <p class="text-sm font-medium text-slate-900">{{ $act['nama'] }}</p>
@@ -249,11 +263,11 @@
         btn.addEventListener('click', () => {
             const target = btn.getAttribute('data-dash-tab');
             document.querySelectorAll('.dash-tab-btn').forEach((b) => {
-                b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
-                b.classList.add('text-slate-500');
+                b.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
+                b.classList.add('text-slate-600');
             });
-            btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-            btn.classList.remove('text-slate-500');
+            btn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+            btn.classList.remove('text-slate-600');
 
             document.querySelectorAll('.dash-tab-panel').forEach((panel) => {
                 panel.classList.toggle('hidden', panel.id !== `dash-panel-${target}`);

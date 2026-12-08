@@ -5,11 +5,11 @@
 
 @section('content')
 <div class="space-y-6">
-    <x-page-header title="Kelengkapan Dokumen" description="Unggah dan pantau berkas wajib tiap transaksi (PDF, JPG, JPEG, PNG, XLSX). Berkas 'Tidak Wajib' tidak mengurangi kelengkapan.">
+    <x-page-header title="Kelengkapan Berkas" description="Pantau 8 berkas wajib tiap pengadaan beserta foto dokumentasi penerimaan dan pengambilan.">
         <x-slot:actions>
-            <button type="button" data-modal-open="modal-upload-dokumen"
-                    class="rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700">
-                + Upload Dokumen
+            <button type="button" data-modal-open="modal-upload-dokumen" class="btn btn-primary">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                <span>Upload Dokumen</span>
             </button>
         </x-slot:actions>
     </x-page-header>
@@ -41,39 +41,33 @@
                 <thead class="bg-slate-50/70 text-left text-xs font-medium text-slate-500">
                     <tr>
                         <th class="w-16 px-5 py-3">Nomor</th>
-                        <th class="px-5 py-3">Transaksi</th>
-                        <th class="px-5 py-3">Jenis Dokumen</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3">Kelengkapan</th>
+                        <th class="px-5 py-3">Daftar Berkas</th>
+                        <th class="px-5 py-3">Kegiatan / Proses</th>
+                        <th class="px-5 py-3">Ceklis</th>
+                        <th class="px-5 py-3">Keterangan</th>
                         <th class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="documents-table-body" class="divide-y divide-slate-100">
-                    @foreach([
-                        ['trx' => 'RCV-2026-0024', 'proses' => 'Penerimaan', 'doc' => 'BAHP Gudang', 'status' => 'belum_tersedia', 'pct' => '75%', 'file' => null, 'user' => '-', 'tgl' => '-'],
-                        ['trx' => 'RCV-2026-0024', 'proses' => 'Penerimaan', 'doc' => 'Faktur Pengiriman', 'status' => 'tersedia', 'pct' => '75%', 'file' => 'Faktur_CV_Sumber.pdf', 'user' => 'Siti Rahmawati', 'tgl' => '07 Des 2026'],
-                        ['trx' => 'ISS-2026-0031', 'proses' => 'Pengambilan', 'doc' => 'Dokumentasi Pengambilan', 'status' => 'belum_tersedia', 'pct' => '50%', 'file' => null, 'user' => '-', 'tgl' => '-'],
-                        ['trx' => 'ISS-2026-0031', 'proses' => 'Pengambilan', 'doc' => 'Berita Acara Pengambilan', 'status' => 'tersedia', 'pct' => '50%', 'file' => 'BA_ISS_0031.pdf', 'user' => 'Siti Rahmawati', 'tgl' => '07 Des 2026'],
-                        ['trx' => 'REQ-2026-0035', 'proses' => 'Permintaan', 'doc' => 'Permohonan Pengambilan', 'status' => 'tidak_wajib', 'pct' => '100%', 'file' => null, 'user' => 'Sistem', 'tgl' => '06 Des 2026'],
-                    ] as $d)
+                    @foreach($documents as $d)
                         <tr data-filter-row class="hover:bg-slate-50/60">
                             <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-700">{{ $loop->iteration }}</td>
+                            <td class="px-5 py-3.5 font-medium text-slate-900">{{ $d['doc'] }}</td>
                             <td class="whitespace-nowrap px-5 py-3.5">
-                                <span class="block font-medium tabular-nums text-slate-900">{{ $d['trx'] }}</span>
+                                <span class="block text-slate-700">{{ $d['judul'] }}</span>
                                 <span class="block text-xs text-slate-400">{{ $d['proses'] }}</span>
                             </td>
-                            <td class="px-5 py-3.5">
-                                <p class="font-medium text-slate-900">{{ $d['doc'] }}</p>
+                            <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$d['status']" /></td>
+                            <td class="px-5 py-3.5 text-xs text-slate-500">
                                 @if($d['file'])
-                                    <p class="text-xs text-slate-400">{{ $d['file'] }} &bull; {{ $d['user'] }}</p>
+                                    {{ $d['file'] }} ({{ $d['user'] }}, {{ $d['tgl'] }})
+                                @else
+                                    -
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$d['status']" /></td>
-                            <td class="whitespace-nowrap px-5 py-3.5 tabular-nums font-medium text-slate-700">{{ $d['pct'] }}</td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-right space-x-3">
                                 @if($d['file'])
                                     <button type="button" data-modal-open="modal-preview-dokumen" class="text-xs font-medium text-slate-600 hover:text-slate-900">Lihat</button>
-                                    <button type="button" data-demo-action="Mengunduh {{ $d['file'] }} (simulasi UI)." class="text-xs font-medium text-slate-600 hover:text-slate-900">Unduh</button>
                                     <button type="button" data-modal-open="modal-upload-dokumen" class="text-xs font-medium text-brand-600 hover:underline">Ganti</button>
                                 @elseif($d['status'] === 'belum_tersedia')
                                     <button type="button" data-modal-open="modal-upload-dokumen" class="text-xs font-medium text-brand-600 hover:underline">Upload</button>
@@ -84,19 +78,19 @@
                         </tr>
                     @endforeach
                     <tr data-filter-empty class="hidden">
-                        <td colspan="6" class="px-5 py-8 text-center text-sm text-slate-400">Tidak ada dokumen yang sesuai filter.</td>
+                        <td colspan="6" class="px-5 py-8 text-center text-sm text-slate-400">Tidak ada berkas yang sesuai filter.</td>
                     </tr>
                 </tbody>
             </table>
         </div>
-        <x-pagination :from="1" :to="5" :total="42" />
+        <x-pagination :perPage="20" :from="1" :to="count($documents)" :total="count($documents)" />
     </div>
 </div>
 
 <x-modal id="modal-upload-dokumen" title="Upload / Ganti Dokumen">
     <form class="space-y-4">
         <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-xs font-medium text-slate-700">Untuk Transaksi *</label><select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option>RCV-2026-0024</option><option>ISS-2026-0031</option><option>REQ-2026-0038</option></select></div>
+            <div><label class="block text-xs font-medium text-slate-700">Untuk Transaksi *</label><select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option>Barang Masuk - CV. Setia (Pengadaan ATK LSP)</option><option>Pengambilan - Pengadaan ATK LSP</option><option>Permintaan - Bagian LSP</option></select></div>
             <div><label class="block text-xs font-medium text-slate-700">Jenis Dokumen *</label><select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option>BAHP Gudang</option><option>Surat Pesanan</option><option>Faktur Pengiriman</option><option>Dokumentasi Pengiriman</option><option>Permohonan Pengambilan</option><option>Berita Acara Pengambilan</option><option>Dokumentasi Pengambilan</option><option>Daftar Bahan</option></select></div>
         </div>
         <div>
@@ -105,8 +99,8 @@
         </div>
         <div><label class="block text-xs font-medium text-slate-700">Catatan</label><input type="text" placeholder="Opsional" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         <div class="flex justify-end gap-2">
-            <button type="button" data-modal-close="modal-upload-dokumen" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600">Batal</button>
-            <button type="button" data-demo-action="Dokumen berhasil diunggah & riwayat diperbarui." data-close-modal="modal-upload-dokumen" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white">Simpan</button>
+            <button type="button" data-modal-close="modal-upload-dokumen" class="btn btn-secondary">Batal</button>
+            <button type="button" data-demo-action="Dokumen berhasil diunggah & riwayat diperbarui." data-close-modal="modal-upload-dokumen" class="btn btn-primary">Simpan</button>
         </div>
     </form>
 </x-modal>
@@ -116,15 +110,15 @@
         <div class="flex h-52 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-center p-6">
             <div>
                 <p class="text-sm font-medium text-slate-700">Pratinjau Dokumen PDF / Gambar</p>
-                <p class="mt-1 text-xs text-slate-500">Faktur_CV_Sumber.pdf &bull; Siti Rahmawati (07 Des 2026 09:15)</p>
+                <p class="mt-1 text-xs text-slate-500">DOKUMENTASI_PENERIMAAN.jpg - Jumadi (13 Feb 2026 09:15)</p>
             </div>
         </div>
         <div class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
             <p class="font-medium text-slate-700 mb-1">Riwayat Unggahan:</p>
-            <p>Versi 1 &mdash; Diunggah oleh Siti Rahmawati pada 07 Des 2026 09:15</p>
+            <p>Versi 1 - Diunggah oleh Jumadi pada 13 Feb 2026 09:15</p>
         </div>
         <div class="flex justify-end">
-            <button type="button" data-modal-close="modal-preview-dokumen" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">Tutup</button>
+            <button type="button" data-modal-close="modal-preview-dokumen" class="btn btn-secondary">Tutup</button>
         </div>
     </div>
 </x-modal>

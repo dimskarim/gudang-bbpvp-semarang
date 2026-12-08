@@ -7,12 +7,15 @@
 
 @section('content')
 <div class="space-y-6">
-    <x-page-header title="Detail Permintaan — {{ $code }}" description="Pantau status pemenuhan, sisa permintaan, dan riwayat pengambilannya.">
+    <x-page-header title="Detail Permintaan - {{ $code }}" description="Pantau status pemenuhan, sisa permintaan, dan riwayat pengambilannya.">
         <x-slot:actions>
-            <a href="{{ route('requests.index') }}" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 print:hidden">&larr; Kembali</a>
-            <button type="button" data-print-page class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 print:hidden">Cetak</button>
+            <a href="{{ route('requests.index') }}" class="btn btn-secondary print:hidden">
+                <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+                <span>Kembali</span>
+            </a>
+            <button type="button" data-print-page class="btn btn-secondary print:hidden">Cetak Form 3</button>
             @if(!$isPanitia)
-                <a href="{{ route('issues.create', ['request' => $code]) }}" class="rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700 print:hidden">Keluarkan Sisa</a>
+                <a href="{{ route('issues.create', ['request' => $code]) }}" class="btn btn-primary print:hidden">Serahkan &amp; Buat BA</a>
             @endif
         </x-slot:actions>
     </x-page-header>
@@ -23,14 +26,14 @@
             <div class="p-6">
                 <div class="mb-4 flex items-center justify-between">
                     <h3 class="text-sm font-semibold text-slate-900">Informasi Permintaan</h3>
-                    <x-status-badge status="sebagian" />
+                    <x-status-badge status="selesai" />
                 </div>
                 <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-                    <div><dt class="text-xs text-slate-500">Nomor Permintaan</dt><dd class="font-semibold tabular-nums text-slate-900">{{ $code }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">Tanggal</dt><dd>07 Desember 2026</dd></div>
-                    <div><dt class="text-xs text-slate-500">Pemohon / Bagian</dt><dd>Andi Pratama &bull; Kejuruan Teknik Las</dd></div>
-                    <div><dt class="text-xs text-slate-500">Jenis &amp; Kegiatan</dt><dd>Pelatihan &bull; Las SMAW 3G Angkatan II</dd></div>
-                    <div class="sm:col-span-2"><dt class="text-xs text-slate-500">Keperluan</dt><dd>Bahan praktik pengelasan posisi 3G minggu ke-2</dd></div>
+                    <div><dt class="text-xs text-slate-500">Nomor Permintaan / No. SP</dt><dd class="font-semibold tabular-nums text-slate-900">{{ $code }} / {{ $excelSp['nomor_sp'] }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">Tanggal</dt><dd>{{ $excelSp['tanggal_pengambilan'] }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">Pemohon / Bagian</dt><dd>Nur Tri Anggraini, S.Pd. ({{ $excelSp['bagian'] }})</dd></div>
+                    <div><dt class="text-xs text-slate-500">Unit Kerja &amp; Kegiatan</dt><dd>{{ $excelSp['unit_kerja'] }} - {{ $excelSp['pekerjaan'] }}</dd></div>
+                    <div class="sm:col-span-2"><dt class="text-xs text-slate-500">Keperluan</dt><dd>Pengambilan kebutuhan ATK untuk operasional &amp; uji kompetensi LSP</dd></div>
                 </dl>
             </div>
 
@@ -43,22 +46,30 @@
                         <thead class="text-left text-xs font-medium text-slate-500">
                             <tr>
                                 <th class="w-16 px-6 py-3">Nomor</th>
-                                <th class="px-6 py-3">Barang</th>
-                                <th class="px-6 py-3">Diminta</th>
-                                <th class="px-6 py-3">Diambil</th>
-                                <th class="px-6 py-3">Sisa</th>
-                                <th class="px-6 py-3">Stok Gudang</th>
+                                <th class="px-6 py-3">Nama Barang</th>
+                                <th class="px-6 py-3">Spesifikasi</th>
+                                <th class="px-6 py-3 text-right">Jumlah Yang Diminta</th>
+                                <th class="px-6 py-3 text-right">Jumlah Yang Dipenuhi</th>
+                                <th class="px-6 py-3">Satuan</th>
+                                <th class="px-6 py-3 text-right">Sisa</th>
+                                <th class="px-6 py-3 text-right">Stok Gudang</th>
+                                <th class="px-6 py-3">Ket</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
-                            <tr>
-                                <td class="px-6 py-3.5 tabular-nums text-slate-500">1</td>
-                                <td class="px-6 py-3.5 font-medium text-slate-900">Elektroda Las E6013 2.6mm</td>
-                                <td class="px-6 py-3.5 tabular-nums">100 kg</td>
-                                <td class="px-6 py-3.5 tabular-nums font-medium text-emerald-700">70 kg</td>
-                                <td class="px-6 py-3.5 tabular-nums font-semibold text-amber-700">30 kg</td>
-                                <td class="px-6 py-3.5 tabular-nums text-emerald-700">135 kg</td>
-                            </tr>
+                            @foreach($items as $it)
+                                <tr>
+                                    <td class="px-6 py-3.5 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
+                                    <td class="px-6 py-3.5 font-medium text-slate-900">{{ $it['nama'] }}</td>
+                                    <td class="px-6 py-3.5 text-slate-600">{{ $it['spek'] }}</td>
+                                    <td class="px-6 py-3.5 text-right tabular-nums">{{ $it['jumlah'] }}</td>
+                                    <td class="px-6 py-3.5 text-right tabular-nums font-medium text-emerald-700">{{ $it['jumlah'] }}</td>
+                                    <td class="px-6 py-3.5 text-slate-600">{{ $it['satuan'] }}</td>
+                                    <td class="px-6 py-3.5 text-right tabular-nums font-semibold text-slate-700">0</td>
+                                    <td class="px-6 py-3.5 text-right tabular-nums text-slate-600">0</td>
+                                    <td class="px-6 py-3.5 text-slate-400">-</td>
+                                </tr>
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
@@ -71,9 +82,37 @@
                 <div class="flex items-center justify-between px-6 py-3.5 text-sm">
                     <div>
                         <a href="{{ route('issues.show', ['code' => 'ISS-2026-0031']) }}" class="font-medium text-brand-600 hover:underline">ISS-2026-0031</a>
-                        <span class="text-slate-500"> &bull; Dikeluarkan 70 kg pada 07 Des 2026</span>
+                        <span class="text-slate-500"> - Dikeluarkan 34 item (108 unit) pada 24 Feb 2026</span>
                     </div>
                     <x-status-badge status="diposting" />
+                </div>
+            </div>
+
+            <!-- Pengesahan Form 3 (Muncul saat Cetak) -->
+            <div class="border-t border-slate-100 px-6 py-6 hidden print:grid grid-cols-3 gap-6 text-center text-xs text-slate-600">
+                <div>
+                    <p>Yang Mengajukan,</p>
+                    <div class="h-14"></div>
+                    <p class="font-semibold text-slate-900 underline">Dwi Nugroho Susanto, S.T.</p>
+                    <p>NIP. 197801262009011007</p>
+                </div>
+                <div>
+                    <p>Mengetahui (Subkoor),</p>
+                    <div class="h-14"></div>
+                    <p class="font-semibold text-slate-900 underline">Wahid Sholihul Amal, S.H.I.</p>
+                    <p>NIP. 198803192015031003</p>
+                </div>
+                <div>
+                    <p>Yang Menyerahkan,</p>
+                    <div class="h-14"></div>
+                    <p class="font-semibold text-slate-900 underline">Jumadi</p>
+                    <p>NIP. 197806082009011011</p>
+                </div>
+                <div class="col-span-3 pt-2">
+                    <p>Menyetujui (Kabag Umum),</p>
+                    <div class="h-14"></div>
+                    <p class="font-semibold text-slate-900 underline">Arne Saputra, S.T., M.M.</p>
+                    <p>NIP. 198605232009011006</p>
                 </div>
             </div>
         </div>
@@ -99,7 +138,7 @@
                 <div class="px-5 py-4 print:hidden">
                     <p class="text-xs text-slate-500">Jika sisa permintaan (30 kg) tidak jadi diambil, tutup sisa melalui pembatalan terkendali.</p>
                     <button type="button" data-modal-open="modal-batal-permintaan" class="mt-2.5 text-xs font-medium text-rose-600 hover:underline">
-                        Ajukan Pembatalan Sisa &rarr;
+                        Ajukan Pembatalan Sisa
                     </button>
                 </div>
             @endif
@@ -115,8 +154,8 @@
             <textarea rows="3" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Cantumkan alasan pembatalan sisa permintaan..."></textarea>
         </div>
         <div class="flex justify-end gap-2">
-            <button type="button" data-modal-close="modal-batal-permintaan" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600">Tutup</button>
-            <button type="button" data-demo-action="Pembatalan sisa permintaan dicatat ke catatan aktivitas (simulasi UI)." data-close-modal="modal-batal-permintaan" class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white">Konfirmasi Batal</button>
+            <button type="button" data-modal-close="modal-batal-permintaan" class="btn btn-secondary">Tutup</button>
+            <button type="button" data-demo-action="Pembatalan sisa permintaan dicatat ke catatan aktivitas (simulasi UI)." data-close-modal="modal-batal-permintaan" class="btn btn-danger">Konfirmasi Batal</button>
         </div>
     </form>
 </x-modal>

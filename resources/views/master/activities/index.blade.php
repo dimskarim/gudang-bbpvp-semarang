@@ -5,11 +5,11 @@
 
 @section('content')
 <div class="space-y-6">
-    <x-page-header title="Kegiatan Pelatihan" description="Daftar kelas pelatihan beserta periode, kejuruan, dan penanggung jawabnya.">
+    <x-page-header title="Kegiatan Pelatihan" description="Daftar kegiatan pelatihan &amp; pengadaan unit kerja BBPVP Semarang beserta tahun anggaran, kejuruan/bagian, dan penanggung jawabnya.">
         <x-slot:actions>
-            <button type="button" data-modal-open="modal-kegiatan"
-                    class="rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700">
-                + Tambah Kegiatan
+            <button type="button" data-modal-open="modal-kegiatan" class="btn btn-primary">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                <span>Tambah Kegiatan</span>
             </button>
         </x-slot:actions>
     </x-page-header>
@@ -33,17 +33,12 @@
                     </tr>
                 </thead>
                 <tbody id="activities-table-body" class="divide-y divide-slate-100">
-                    @foreach([
-                        ['kode' => 'PLT-2026-014', 'nama' => 'Las SMAW 3G — Angkatan II', 'jenis' => 'Pelatihan Institusional', 'kejuruan' => 'Teknik Las', 'tgl' => '01 Des – 23 Des 2026', 'lokasi' => 'Workshop Las B', 'pj' => 'Andi Pratama, S.T.', 'status' => 'berjalan'],
-                        ['kode' => 'PLT-2026-015', 'nama' => 'Instalasi Listrik Bangunan Sederhana', 'jenis' => 'Pelatihan Institusional', 'kejuruan' => 'Teknik Listrik', 'tgl' => '03 Des – 28 Des 2026', 'lokasi' => 'Lab Listrik 1', 'pj' => 'Rudi Hartono, S.T.', 'status' => 'berjalan'],
-                        ['kode' => 'PLT-2026-011', 'nama' => 'Tata Busana Menjahit Dasar', 'jenis' => 'PBK Boarding', 'kejuruan' => 'Fashion Technology', 'tgl' => '10 Nov – 12 Des 2026', 'lokasi' => 'Workshop Busana 2', 'pj' => 'Dewi Lestari, S.Pd', 'status' => 'berjalan'],
-                        ['kode' => 'PLT-2026-018', 'nama' => 'Servis Sepeda Motor Injeksi', 'jenis' => 'Pelatihan Institusional', 'kejuruan' => 'Teknik Otomotif', 'tgl' => '05 Jan – 30 Jan 2027', 'lokasi' => 'Workshop Otomotif', 'pj' => 'Agus Setiawan, S.T.', 'status' => 'rencana'],
-                    ] as $act)
+                    @foreach($activities as $act)
                         <tr data-filter-row class="hover:bg-slate-50/60">
                             <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-700">{{ $loop->iteration }}</td>
                             <td class="px-5 py-3.5">
                                 <a href="{{ route('training-materials.card-activity', ['code' => $act['kode']]) }}" class="font-medium text-slate-900 hover:text-brand-600">{{ $act['nama'] }}</a>
-                                <p class="text-xs text-slate-400">{{ $act['kejuruan'] }} &bull; {{ $act['jenis'] }}</p>
+                                <p class="text-xs text-slate-400">{{ $act['kejuruan'] }} - {{ $act['jenis'] }}</p>
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">
                                 <span class="block">{{ $act['tgl'] }}</span>
@@ -63,20 +58,24 @@
                 </tbody>
             </table>
         </div>
-        <x-pagination :from="1" :to="4" :total="18" />
+        <x-pagination :perPage="20" :from="1" :to="count($activities)" :total="count($activities)" />
     </div>
 </div>
 
 <x-modal id="modal-kegiatan" title="Formulir Kegiatan Pelatihan" maxWidth="max-w-xl">
     <form class="space-y-4">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div><label class="block text-xs font-medium text-slate-700">Kode Kegiatan *</label><input type="text" placeholder="PLT-2026-019" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-medium text-slate-700">Tahun Anggaran *</label><input type="number" value="2026" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
             <div><label class="block text-xs font-medium text-slate-700">Jenis Pelatihan *</label><input type="text" placeholder="PBK Institusional / MTU" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         </div>
-        <div><label class="block text-xs font-medium text-slate-700">Nama Kegiatan *</label><input type="text" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div><label class="block text-xs font-medium text-slate-700">Bagian / Kejuruan *</label><input type="text" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
-            <div><label class="block text-xs font-medium text-slate-700">Penanggung Jawab *</label><select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option>Andi Pratama, S.T.</option><option>Rudi Hartono, S.T.</option></select></div>
+            <div><label class="block text-xs font-medium text-slate-700">Nama Kegiatan / Pekerjaan *</label><input type="text" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-medium text-slate-700">Unit Kerja *</label><input type="text" value="BBPVP Semarang" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div><label class="block text-xs font-medium text-slate-700">Bagian / Kejuruan *</label><input type="text" placeholder="LAS / LSP / TIK / FASHION / BAHASA" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-medium text-slate-700">Penanggung Jawab / Kajur *</label><select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option>Nur Tri Anggraini, S.Pd. (LSP)</option>@foreach($kajurs as $k)<option>{{ $k['nama'] }} ({{ $k['kejuruan'] }})</option>@endforeach</select></div>
         </div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><label class="block text-xs font-medium text-slate-700">Tanggal Mulai *</label><input type="date" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
@@ -88,8 +87,8 @@
         </div>
         <div><label class="block text-xs font-medium text-slate-700">Deskripsi</label><textarea rows="2" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea></div>
         <div class="flex justify-end gap-2 pt-2">
-            <button type="button" data-modal-close="modal-kegiatan" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600">Batal</button>
-            <button type="button" data-demo-action="Kegiatan pelatihan berhasil disimpan (simulasi UI)." data-close-modal="modal-kegiatan" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white">Simpan</button>
+            <button type="button" data-modal-close="modal-kegiatan" class="btn btn-secondary">Batal</button>
+            <button type="button" data-demo-action="Kegiatan pelatihan berhasil disimpan (simulasi UI)." data-close-modal="modal-kegiatan" class="btn btn-primary">Simpan</button>
         </div>
     </form>
 </x-modal>

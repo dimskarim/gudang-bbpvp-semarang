@@ -41,7 +41,7 @@
 
         <!-- Footer Kiri -->
         <p class="relative text-xs text-brand-200/80">
-            &copy; {{ date('Y') }} GudangHUB &mdash; Balai Besar Pelatihan Vokasi dan Produktivitas Semarang
+            &copy; {{ date('Y') }} GudangHUB - Balai Besar Pelatihan Vokasi dan Produktivitas Semarang
         </p>
     </div>
 

@@ -7,7 +7,10 @@
 <div class="mx-auto max-w-5xl space-y-6">
     <x-page-header title="Ajukan Permintaan Barang" description="Isi daftar barang yang dibutuhkan dan cek langsung stok yang tersedia di gudang.">
         <x-slot:actions>
-            <a href="{{ route('requests.index') }}" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">&larr; Kembali</a>
+            <a href="{{ route('requests.index') }}" class="btn btn-secondary">
+                <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+                <span>Kembali</span>
+            </a>
         </x-slot:actions>
     </x-page-header>
 
@@ -32,19 +35,25 @@
                     </select>
                 </div>
                 <div id="kegiatan-wrapper">
-                    <label class="block text-xs font-medium text-slate-600">Kegiatan Pelatihan *</label>
+                    <label class="block text-xs font-medium text-slate-600">Kegiatan Pelatihan / No. SP *</label>
                     <select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <option>PLT-2026-014 — Las SMAW 3G Angkatan II</option>
-                        <option>PLT-2026-015 — Instalasi Listrik Bangunan</option>
+                        @foreach($activities as $act)
+                            <option>{{ $act['nama'] }} ({{ $act['kejuruan'] }})</option>
+                        @endforeach
                     </select>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600">Nama Pemohon *</label>
-                    <input type="text" value="Andi Pratama, S.T." class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                    <select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <option>Nur Tri Anggraini, S.Pd.</option>
+                        @foreach($kajurs as $k)
+                            <option>{{ $k['nama'] }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-600">Bagian / Kejuruan *</label>
-                    <input type="text" value="Kejuruan Teknik Las" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                    <label class="block text-xs font-medium text-slate-600">Bagian / Kejuruan (BBPVP Semarang) *</label>
+                    <input type="text" value="LSP" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                 </div>
                 <div class="sm:col-span-2 lg:col-span-3">
                     <label class="block text-xs font-medium text-slate-600">Catatan Keperluan *</label>
@@ -60,7 +69,10 @@
                     <h3 class="text-sm font-semibold text-slate-900">Barang yang Diminta</h3>
                     <p class="text-xs text-slate-400">Jika stok gudang kurang, pengambilan tetap bisa dilakukan bertahap.</p>
                 </div>
-                <button type="button" id="add-request-row" class="text-xs font-medium text-brand-600 hover:underline">+ Tambah Baris</button>
+                <button type="button" id="add-request-row" class="btn btn-soft btn-sm">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                    <span>Tambah Baris</span>
+                </button>
             </div>
 
             <div class="overflow-x-auto">
@@ -78,12 +90,12 @@
                         <tr>
                             <td class="py-2.5 pr-3">
                                 <select class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                                    <option>BRG-LAS-001 — Elektroda Las E6013 2.6mm (kg)</option>
-                                    <option>BRG-LAS-002 — Pelat Baja Mild Steel 6mm (lembar)</option>
-                                    <option>BRG-ELK-014 — Kabel NYM 3x2.5mm (meter)</option>
+                                    @foreach($items as $it)
+                                        <option>{{ $it['nama'] }} ({{ $it['spek'] }}, {{ $it['satuan'] }})</option>
+                                    @endforeach
                                 </select>
                             </td>
-                            <td class="py-2.5 pr-3 whitespace-nowrap tabular-nums font-medium text-emerald-700">135 kg</td>
+                            <td class="py-2.5 pr-3 whitespace-nowrap tabular-nums font-medium text-emerald-700">3 pcs</td>
                             <td class="py-2.5 pr-3"><input type="number" min="1" value="30" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"></td>
                             <td class="py-2.5 pr-3"><input type="text" placeholder="Opsional" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"></td>
                             <td class="py-2.5 text-right"><button type="button" class="remove-req-row text-xs font-medium text-rose-600 hover:underline">Hapus</button></td>
@@ -95,9 +107,12 @@
 
         <!-- Footer Aksi -->
         <div class="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/60 px-6 py-4">
-            <a href="{{ route('requests.index') }}" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</a>
-            <button type="button" data-demo-action="Permintaan disimpan sebagai Draft (belum dikirim ke gudang)." class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Simpan Draft</button>
-            <button type="button" data-demo-action="Permintaan barang berhasil diajukan ke petugas gudang." class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Kirim Permintaan</button>
+            <a href="{{ route('requests.index') }}" class="btn btn-secondary">Batal</a>
+            <button type="button" data-demo-action="Permintaan disimpan sebagai Draft (belum dikirim ke gudang)." class="btn btn-soft">Simpan Draft</button>
+            <button type="button" data-demo-action="Permintaan barang berhasil diajukan ke petugas gudang." class="btn btn-primary">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>
+                <span>Kirim Permintaan</span>
+            </button>
         </div>
     </form>
 </div>

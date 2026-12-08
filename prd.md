@@ -2,11 +2,11 @@
 # GUDANGHUB
 ## Sistem Informasi Manajemen Persediaan dan Pengeluaran Bahan Gudang
 
-**Versi:** 1.1  
-**Status:** Draft kebutuhan produk  
+**Versi:** 1.2 (Penyelarasan Alur Kerja Manual Excel BBPVP Semarang & Panduan Pengguna)  
+**Status:** Draft kebutuhan produk (Terintegrasi dengan referensi workbook Excel gudang)  
 **Platform:** Web Application  
 **Backend:** Laravel 11  
-**Frontend:** Laravel Blade  
+**Frontend:** Laravel Blade + Tailwind CSS + Vite  
 **Bahasa aplikasi:** Bahasa Indonesia
 
 ---
@@ -34,11 +34,61 @@ Melalui GudangHUB, seluruh aktivitas tersebut dapat dikelola secara terintegrasi
 
 ## 1.3 Sasaran Pengguna
 
-- Super Admin.
-- Admin Gudang.
-- Panitia/Petugas yang memiliki akses untuk membuat permintaan barang.
+- **Super Admin:** Mengelola user, hak akses, konfigurasi sistem, dan memantau Audit Trail serta seluruh operasional gudang.
+- **Admin Gudang (Petugas Gudang / Tim Pendukung PPK / Operator BMN):** Mengelola data master, mencatat barang masuk (penerimaan), memproses permintaan, menyerahkan barang keluar (pengambilan & cetak Berita Acara), mengunggah dokumen, dan memantau stok serta laporan.
+- **Panitia / Kejuruan / Bagian (Pemohon / Kajur / Instruktur):** Mengajukan rencana kebutuhan bahan kegiatan, membuat permintaan barang ke gudang, dan memantau status pemenuhan permintaannya.
 
 Nama dan hak akses akhir setiap profil pengguna dapat disesuaikan pada tahap desain sistem.
+
+## 1.4 Ringkasan Alur Penggunaan untuk User (Dari Excel Manual ke Web App)
+
+Sebelumnya, pengelolaan gudang dilakukan dengan membuat **1 file Excel (12 sheet)** untuk setiap **1 Nomor Surat Pesanan (SP)** (seperti sheet `Nomi per bidang per januari`, `Master`, `Form 1`-`Form 4`, `BA`, `Daftar Bahan`, `Ceklis kelengkapan`, dan `DOKUMENTASI`). Di GudangHUB, proses tersebut disederhanakan menjadi **1 alur terpusat** agar pengguna tidak perlu menyalin data berulang kali:
+
+```text
+[0. Data Master] --> [1. Rencana Bahan (Form 1)] --> [2. Barang Masuk / Penerimaan]
+   Isi 1x untuk         Susun kebutuhan bahan          Catat barang dari penyedia
+   Pegawai, Barang,     per kegiatan/kejuruan          (bisa paste dari Excel) + foto
+   Penyedia, Kejuruan                                  (+ Stok Gudang bertambah)
+                                                               |
+                                                               v
+[5. Stok, Dokumen & Laporan] <-- [4. Pengambilan & BA] <-- [3. Permintaan Barang (Form 3)]
+   Kartu Stok (Form 2),             Serah terima barang,       Kejuruan/Bagian ajukan
+   Sisa Bahan (Form 4),             cetak BA + Daftar Bahan,   permintaan, gudang cek stok
+   Ceklis 8 Berkas Wajib            + foto pengambilan         & tentukan jumlah dipenuhi
+                                    (- Stok Gudang berkurang)
+```
+
+### Panduan Singkat Langkah demi Langkah untuk Pengguna
+
+1. **Siapkan Data Referensi di `Data Master` (cukup sekali di awal):**
+   Admin memastikan daftar **Barang**, **Penyedia**, **Pegawai** (data nominatif pegawai beserta NIP, jabatan, pangkat/golongan, dan unit/kejuruan), serta **Kegiatan Pelatihan** sudah tersedia. Saat membuat transaksi baru, pengguna tinggal memilih dari daftar tanpa mengetik ulang.
+2. **Catat Rencana Kebutuhan di `Rencana Bahan Pelatihan` (pengganti `Form 1`):**
+   Kejuruan/Panitia atau Admin mencatat daftar bahan yang dibutuhkan untuk suatu kegiatan pelatihan. *Langkah ini hanya perencanaan dan belum mengurangi stok gudang.*
+3. **Catat Barang Datang di `Penerimaan Barang` (pengganti input `Master` + `DOKUMENTASI PENERIMAAN`):**
+   Saat barang dari penyedia tiba membawa Nomor SP dan faktur, Admin Gudang membuat transaksi penerimaan. Daftar barang dapat diketik atau langsung di-*copy paste* dari Excel/Google Sheet, lalu melampirkan foto penerimaan. Setelah diposting, **stok gudang otomatis bertambah**.
+4. **Ajukan Permintaan di `Permintaan Barang` (pengganti `Form 3`):**
+   Bagian/Kejuruan membuat permintaan barang ke gudang. Sistem langsung menampilkan apakah stok tersedia cukup atau hanya bisa dipenuhi sebagian (*partial*). *Permintaan ini juga belum mengurangi stok.*
+5. **Serahkan Barang di `Pengambilan Barang` (pengganti `BA` + `Daftar Bahan` + `DOKUMENTASI PENGAMBILAN`):**
+   Saat barang fisik diambil oleh perwakilan Bagian/Kejuruan (`PIHAK PERTAMA`), Admin Gudang mencatat jumlah aktual yang diserahkan oleh petugas (`PIHAK KEDUA`), mengunggah foto pengambilan, lalu mencetak **Berita Acara Pengambilan + Lampiran Daftar Bahan** secara otomatis. Setelah diposting, **stok gudang otomatis berkurang**.
+6. **Pantau Kontrol & Laporan di `Stok`, `Kelengkapan Dokumen`, dan `Laporan`:**
+   - **Kartu Stok (`Form 2`)** tercatat otomatis setiap ada barang masuk dan keluar.
+   - **Kelengkapan Dokumen (`Ceklis kelengkapan`)** menampilkan status 8 berkas wajib per transaksi sehingga mudah melihat berkas mana yang sudah diunggah atau masih kurang.
+   - **Laporan (`Form 4` & rekap lainnya)** merekap mutasi stok hingga laporan sisa bahan pelatihan (Baik, Rusak, Usang).
+
+### Peta Padanan Sheet Excel ke Menu GudangHUB
+
+| Sheet pada Excel Lama | Menu / Fitur di GudangHUB | Manfaat bagi Pengguna |
+|---|---|---|
+| `Nomi per bidang per januari` | **Data Master / Pegawai** | Data 170+ pegawai, NIP, jabatan, pangkat/golongan, & unit tersimpan terpusat. |
+| `Master` (Kiri: Petugas, Kajur, SP) | **Data Master** & Header Transaksi | Tidak perlu copy-paste ulang nama penanda tangan atau metadata SP di setiap file baru. |
+| `Master` (Kanan: Daftar Bahan) | **Penerimaan Barang** (fitur *paste* Excel) & **Rencana Bahan** | Daftar barang per SP langsung masuk ke sistem dan terhubung ke stok. |
+| `Form 1` (Usulan Kebutuhan Bahan) | **Rencana Bahan Pelatihan** | Judul kegiatan otomatis sesuai master (mencegah salah ketik akibat duplikasi file). |
+| `Form 3` (Bukti Permintaan Barang) | **Permintaan Barang** | Status permintaan jelas (Diajukan, Diproses, Sebagian Diambil, Selesai) + bisa dicetak. |
+| `BA` & `Daftar Bahan` | **Pengambilan Barang** (Cetak BA) | Berita Acara & tanggal terbilang terbentuk otomatis beserta lampiran daftar barang. |
+| `DOKUMENTASI PENERIMAAN` & `PENGAMBILAN` | Upload Foto di Transaksi & **Kelengkapan Dokumen** | Foto bukti tersimpan rapi per nomor transaksi, tidak membuat ukuran file membengkak. |
+| `Form 2` (Kartu Bahan Pelatihan) | **Stok Gudang / Kartu Stok** & **Kartu Kegiatan/Barang** | Stok Awal, Masuk, Keluar, dan Stok Akhir terhitung otomatis tanpa rumus manual. |
+| `Form 4` (Laporan Sisa Bahan) | **Kegiatan & Bahan / Laporan Sisa Bahan** | Mencatat sisa bahan selesai pelatihan beserta kondisi (**Baik**, **Rusak**, **Usang**). |
+| `Ceklis kelengkapan` | **Kelengkapan Dokumen** | 8 jenis berkas wajib per transaksi langsung terlihat persentase kelengkapannya. |
 
 ---
 
@@ -91,16 +141,17 @@ GudangHUB merupakan aplikasi web yang diakses menggunakan browser melalui:
 | Backend | Laravel 11 |
 | Bahasa backend | PHP |
 | Frontend | Laravel Blade |
+| CSS Framework | Tailwind CSS |
 | Bahasa antarmuka | HTML, CSS, JavaScript |
 | Arsitektur | Monolithic Web Application |
 | Rendering | Server-Side Rendering |
 | Database | Relational Database |
-| Kandidat database | MySQL |
+| Kandidat database | MySQL / MariaDB |
 | Asset frontend | Vite |
 | Autentikasi | Laravel Authentication |
 | File storage | Laravel Filesystem |
 
-CSS framework dan library tambahan belum ditetapkan.
+Styling utama menggunakan Tailwind CSS dengan komponen antarmuka yang ringkas dan responsif.
 
 ## 3.3 Arsitektur Aplikasi
 
@@ -307,14 +358,20 @@ Informasi:
 
 ## 7.6 Data Pegawai
 
+Data pegawai mengacu pada daftar nominatif pegawai BBPVP Semarang (seperti pada referensi sheet `Nomi per bidang per januari` dan penanda tangan di sheet `Master`).
+
 Informasi:
 
-- NIP atau identitas pegawai jika digunakan.
-- Nama pegawai.
+- NIP / identitas pegawai.
+- Nama pegawai (termasuk gelar).
 - Jabatan.
-- Bagian/unit.
+- Pangkat / Golongan (opsional sesuai daftar nominatif).
+- Bagian / Subkelompok / Kejuruan / Unit (misalnya Bagian Umum, Bidang Penyelenggaraan, Bidang Pemberdayaan, Kejuruan Fashion Technology, Bisnis & Manajemen, Bahasa, TIK, Tata Kecantikan, Pariwisata, Las, Refrigeration, Pertanian, dan LSP).
+- Peran penanda tangan dokumen (jika relevan: Petugas Gudang / Tim Pendukung PPK, Kajur / Instruktur, Subkoor, Operator BMN, Kabag Umum).
 - Nomor telepon.
-- Status.
+- Status aktif/nonaktif.
+
+Fitur pendukung: Import data nominatif pegawai dari Excel/CSV agar tidak perlu input manual satu per satu.
 
 ## 7.7 Data Lokasi Gudang
 
@@ -333,21 +390,21 @@ Struktur lokasi dapat dikembangkan menjadi gudang, ruangan, rak, atau area penyi
 Informasi:
 
 - Kode kegiatan.
-- Nama kegiatan.
-- Jenis pelatihan.
-- Bagian/kejuruan penyelenggara.
+- Nama kegiatan / pekerjaan pengadaan (contoh: `Pengadaan ATK LSP`, `Pelatihan Bahasa Jepang`).
+- Tahun anggaran.
+- Jenis pelatihan / kategori kegiatan.
+- Bagian / kejuruan penyelenggara (contoh: `LSP`, `TIK`, `LAS`, `FASHION`, `BAHASA`, dll.).
+- Unit kerja (default: `BBPVP Semarang`).
 - Tanggal mulai.
 - Tanggal selesai.
 - Lokasi kegiatan.
-- Penanggung jawab.
+- Penanggung jawab / Ketua Jurusan (Kajur) / Instruktur.
 - Deskripsi.
 - Status kegiatan.
 
 ## 7.9 Daftar Bahan
 
-Sistem menyediakan fitur untuk menghasilkan Daftar Bahan berdasarkan kebutuhan kegiatan pelatihan.
-
-Data bersumber dari master barang dan perencanaan kebutuhan bahan.
+Sistem menyediakan fitur untuk menghasilkan **Daftar Bahan** (pengganti sheet `Daftar Bahan` dan lampiran kebutuhan/pengambilan) secara otomatis dari data barang pada transaksi atau perencanaan kegiatan tanpa perlu rumus antar-sheet manual.
 
 ---
 
@@ -359,35 +416,40 @@ Modul ini digunakan untuk mencatat barang yang diterima gudang dari penyedia ata
 
 ## 8.2 Data Penerimaan
 
-Informasi transaksi:
+Informasi transaksi (selaras dengan metadata pada sheet `Master` dan `DOKUMENTASI PENERIMAAN`):
 
-- Nomor penerimaan.
-- Tanggal penerimaan.
-- Penyedia.
-- Nomor surat pesanan atau referensi pengadaan.
-- Petugas penerima.
-- Lokasi gudang.
-- Keterangan.
+- Nomor penerimaan sistem (otomatis & unik, contoh: `RCV-2026-0024`).
+- Nomor Surat Pesanan (Nomor SP, contoh: `EP-01KHAHWBYSMGB6ZNNQAJN3NY4Z`).
+- Tanggal Surat Pesanan (`Tanggal Pesanan`).
+- Tanggal penerimaan barang fisik.
+- Nama pekerjaan / peruntukan pengadaan (contoh: `Pengadaan ATK LSP`).
+- Bagian / Kejuruan tujuan atau kegiatan terkait.
+- Penyedia / Supplier (contoh: `CV. Setia`).
+- Petugas penerima (Petugas Gudang).
+- Lokasi gudang penyimpanan.
+- Keterangan / catatan transaksi.
 - Daftar barang yang diterima.
 
 Detail barang:
 
-- Barang.
-- Satuan.
+- Barang (terhubung ke Master Barang; apabila item baru dari SP, tersedia bantuan pemilihan/penambahan cepat).
+- Spesifikasi (contoh: `70/A4 SIDU`, `GP-265 Joyko warna hitam`).
+- Satuan (contoh: `pcs`, `rim`, `dos`, `pack`, `roll`, `tub`).
 - Jumlah diterima.
 - Harga jika diperlukan.
 - Keterangan kondisi barang.
 
 ## 8.3 Fitur
 
-- Membuat transaksi penerimaan.
+- Membuat transaksi penerimaan secara ringkas dalam satu formulir terpadu.
 - Menambahkan beberapa jenis barang dalam satu transaksi.
-- Mengubah transaksi sebelum diposting.
+- **Input cepat salin-tempel (copy-paste) dari Excel atau Google Sheet** untuk tabel *Daftar Barang Diterima* (kolom `Nama Barang`, `Spesifikasi`, `Jumlah`, `Satuan`, dan keterangan/kondisi).
+- Mengubah transaksi sebelum diposting (status *Draft*).
 - Melihat detail penerimaan.
-- Mencetak bukti penerimaan.
-- Mengunggah dokumen pendukung.
+- Mencetak bukti penerimaan (BAHP Gudang).
+- Mengunggah dokumen & foto dokumentasi penerimaan (`Surat Pesanan`, `Faktur Pengiriman`, `Dokumentasi Pengiriman`, `BAHP Gudang`).
 - Melihat riwayat penerimaan.
-- Import data dari Excel jika diperlukan.
+- Import data dari file Excel jika diperlukan.
 
 ## 8.4 Proses Penerimaan
 
@@ -424,68 +486,75 @@ Kelengkapan dokumen mengikuti checklist administrasi yang ditetapkan.
 
 ## 9.1 Deskripsi
 
-Modul ini digunakan untuk mengelola kebutuhan bahan berdasarkan kegiatan pelatihan.
+Modul ini digunakan untuk mengelola perencanaan kebutuhan bahan, pemantauan pemakaian, serta pencatatan sisa bahan berdasarkan kegiatan pelatihan. Modul ini menggantikan alur **Form 1 (Usulan Kebutuhan Bahan)**, **Form 2 (Kartu Bahan Pelatihan)**, **Daftar Bahan**, dan **Form 4 (Laporan Sisa Bahan Pelatihan)** pada pencatatan Excel manual.
 
-Sistem menyediakan dua jenis Kartu Bahan:
+Sistem menyediakan dua sudut pandang Kartu Bahan:
 
-1. Kartu Bahan per kegiatan pelatihan.
-2. Kartu Bahan per barang yang dapat menampilkan riwayat penggunaan pada berbagai kegiatan.
+1. Kartu Bahan per kegiatan pelatihan (kebutuhan vs realisasi pengambilan pada 1 kegiatan/SP).
+2. Kartu Bahan per barang yang menampilkan riwayat penggunaan pada berbagai kegiatan.
 
-## 9.2 Kebutuhan Bahan Kegiatan
+## 9.2 Kebutuhan Bahan Kegiatan (`Form 1`)
 
 Informasi:
 
-- Kegiatan pelatihan.
-- Barang.
+- Kegiatan pelatihan / Program pelatihan & Tahun Anggaran.
+- Kejuruan / Bagian penyelenggara & Unit Kerja (`BBPVP Semarang`).
+- UAKPB / Kode UAKPB (opsional untuk keperluan cetak formulir).
+- Barang dan spesifikasi.
 - Jumlah kebutuhan.
 - Satuan.
 - Keterangan.
-- Penanggung jawab.
+- Penanggung jawab & pihak pengesahan formulir (Yang Mengajukan / Kajur atau Instruktur, Mengetahui / Subkoor, Menyetujui / Kabag Umum).
 - Tanggal pencatatan.
 
-Satu kegiatan dapat memiliki banyak jenis bahan.
+Satu kegiatan dapat memiliki banyak jenis bahan, dan satu jenis barang dapat digunakan pada banyak kegiatan.
 
-Satu jenis barang dapat digunakan pada banyak kegiatan.
-
-## 9.3 Kartu Bahan per Kegiatan
+## 9.3 Kartu Bahan per Kegiatan (`Form 2` & `Daftar Bahan`)
 
 Menampilkan:
 
-- Identitas kegiatan.
-- Daftar barang yang dibutuhkan.
-- Jumlah kebutuhan.
-- Jumlah yang telah diambil.
-- Sisa kebutuhan yang belum dipenuhi.
-- Riwayat pengambilan.
+- Identitas kegiatan (Kejuruan/Bagian, Program/Kegiatan, Unit Kerja, Nomor SP referensi).
+- Daftar barang yang dibutuhkan beserta spesifikasi dan satuan.
+- Jumlah Stok Awal / Rencana kebutuhan.
+- Jumlah barang masuk (jika terkait pengadaan SP khusus kegiatan).
+- Jumlah yang telah diambil (barang keluar aktual).
+- Sisa kebutuhan / sisa bahan yang belum diambil.
+- Riwayat transaksi pengambilan terkait.
+- Penanda tangan **Operator BMN** pada tampilan/ekspor cetak `Form 2`.
 
 ## 9.4 Kartu Bahan per Barang
 
 Menampilkan:
 
-- Identitas barang.
+- Identitas barang dan spesifikasi.
 - Stok gudang saat ini.
 - Daftar kegiatan yang menggunakan barang.
 - Jumlah kebutuhan per kegiatan.
 - Jumlah aktual yang telah diambil.
 - Riwayat transaksi keluar.
 
-## 9.5 Perhitungan Sisa Bahan Pelatihan
+## 9.5 Perhitungan Sisa Kebutuhan dan Pencatatan Sisa Bahan (`Form 4`)
 
-Sistem menghitung:
+Terdapat dua jenis pemantauan sisa bahan agar akurat secara operasional maupun pelaporan:
 
-Sisa kebutuhan = Jumlah kebutuhan kegiatan - Jumlah aktual yang telah diambil untuk kegiatan.
+1. **Sisa Kebutuhan Pengambilan (otomatis):**
+   `Sisa kebutuhan = Jumlah kebutuhan kegiatan - Jumlah aktual yang telah diambil untuk kegiatan.`
+   Sisa kebutuhan ini tidak sama dengan stok fisik gudang. Stok fisik gudang dihitung secara terpisah berdasarkan penerimaan dan pengeluaran aktual.
 
-Sisa kebutuhan tidak sama dengan stok fisik gudang.
-
-Stok fisik gudang dihitung secara terpisah berdasarkan penerimaan dan pengeluaran aktual.
+2. **Laporan Sisa Bahan Pelatihan setelah Kegiatan (`Form 4`):**
+   Setelah kegiatan pelatihan selesai, sisa bahan fisik di lapangan/kejuruan dicatat kondisinya untuk keperluan pelaporan kepada Operator BMN dan Kajur/Instruktur, meliputi:
+   - Kode barang, nama barang, spesifikasi, dan satuan unit persediaan.
+   - Jumlah sisa bahan dengan rincian kondisi: **Baik**, **Rusak**, dan **Usang**.
+   - Penanda tangan: **Ketua Jurusan / Instruktur** dan **Operator BMN**.
 
 ## 9.6 Laporan
 
-Sistem dapat menghasilkan:
+Sistem dapat menghasilkan dan mencetak:
 
-- Kartu Bahan Pelatihan.
-- Laporan Sisa Bahan Pelatihan.
-- Daftar kebutuhan bahan per kegiatan.
+- Formulir Usulan Kebutuhan Bahan Pelatihan (`Form 1`).
+- Kartu Bahan Pelatihan (`Form 2`).
+- Daftar Bahan Pelatihan (`Daftar Bahan`).
+- Laporan Sisa Bahan Pelatihan beserta kondisi Baik/Rusak/Usang (`Form 4`).
 
 ## 9.7 Aturan Bisnis
 
@@ -502,28 +571,27 @@ Sistem dapat menghasilkan:
 
 ## 10.1 Deskripsi
 
-Modul ini digunakan untuk mencatat permintaan barang dari pengguna kepada gudang.
+Modul ini digunakan untuk mencatat permintaan barang dari bagian/kejuruan kepada gudang (menggantikan **Form 3: Formulir Bukti Permintaan Barang**).
 
-Permintaan dapat dibuat oleh Panitia/Petugas maupun Admin Gudang.
+Permintaan dapat dibuat oleh Panitia/Petugas (Kejuruan/Bagian) maupun Admin Gudang.
 
 ## 10.2 Jenis Permintaan
 
 Terdapat dua jenis permintaan:
 
-1. Permintaan untuk kegiatan pelatihan.
-2. Permintaan umum di luar kegiatan pelatihan.
+1. Permintaan untuk kegiatan pelatihan (terhubung dengan Kegiatan Pelatihan / Nomor SP terkait).
+2. Permintaan umum / operasional bagian di luar kegiatan pelatihan.
 
 ## 10.3 Data Permintaan
 
-- Nomor permintaan.
+- Nomor permintaan (unik).
 - Tanggal permintaan.
-- Pemohon.
-- Bagian/kejuruan.
-- Jenis permintaan.
-- Kegiatan pelatihan jika terkait.
+- Pemohon (pegawai yang mengajukan).
+- Bagian / kejuruan (contoh: `LSP`, `TIK`, `Bagian Umum`, dll.) dan Unit Kerja (`BBPVP Semarang`).
+- Jenis permintaan & referensi kegiatan pelatihan / Nomor SP jika terkait.
 - Keperluan.
-- Daftar barang.
-- Jumlah yang diminta.
+- Daftar barang, spesifikasi, **Jumlah Yang Diminta**, **Jumlah Yang Dipenuhi**, dan satuan.
+- Pihak pengesahan pada dokumen cetak `Form 3` (`Yang Mengajukan`, `Mengetahui`, `Yang Menyerahkan`, `Menyetujui`).
 - Keterangan.
 
 ## 10.4 Fitur
@@ -543,7 +611,7 @@ Saat permintaan diproses, sistem memeriksa ketersediaan barang berdasarkan stok 
 
 Rumus:
 
-Stok tersedia = Total penerimaan yang telah diposting - Total pengeluaran aktual yang telah diposting +/− penyesuaian stok yang sah.
+Stok tersedia = Total penerimaan yang telah diposting - Total pengeluaran aktual yang telah diposting +/- penyesuaian stok yang sah.
 
 Permintaan tidak mengurangi stok.
 
@@ -588,22 +656,22 @@ Status yang direncanakan:
 
 ## 11.1 Deskripsi
 
-Modul ini digunakan untuk mencatat proses pengeluaran atau pengambilan barang dari gudang berdasarkan permintaan.
+Modul ini digunakan untuk mencatat proses pengeluaran atau pengambilan barang fisik dari gudang berdasarkan permintaan, sekaligus menghasilkan **Berita Acara Pengambilan Barang (`BA`)**, lampiran **`Daftar Bahan`**, dan menyimpan foto **`DOKUMENTASI PENGAMBILAN`**.
 
 ## 11.2 Data Pengambilan
 
-- Nomor pengambilan.
-- Tanggal pengambilan.
-- Nomor permintaan.
+- Nomor pengambilan (unik, contoh: `ISS-2026-0031`) dan Nomor Berita Acara.
+- Tanggal pengambilan (sistem otomatis membentuk format hari, tanggal terbilang, bulan, dan tahun untuk Berita Acara).
+- Nomor permintaan & referensi Nomor SP / Nama Kegiatan / Bagian/Kejuruan terkait.
 - Pemohon.
-- Petugas gudang.
-- Penerima barang.
-- Daftar barang.
+- **PIHAK KEDUA (Yang Menyerahkan):** Petugas Gudang / Tim Pendukung PPK (Nama, NIP, Jabatan dari Master Pegawai).
+- **PIHAK PERTAMA (Penerima Barang):** Perwakilan Bagian/Kejuruan / Kajur / Instruktur (Nama, NIP, Jabatan dari Master Pegawai).
+- Daftar barang & spesifikasi.
 - Jumlah diminta.
 - Jumlah diambil saat ini.
 - Total jumlah yang telah diambil sebelumnya.
 - Sisa permintaan.
-- Keterangan.
+- Keterangan & lampiran foto dokumentasi pengambilan.
 
 ## 11.3 Fitur
 
@@ -703,19 +771,19 @@ Kartu stok menampilkan:
 
 ## 13.1 Deskripsi
 
-Modul ini digunakan untuk mengelola kelengkapan dokumen administrasi pada setiap proses operasional gudang.
+Modul ini digunakan untuk mengelola kelengkapan dokumen administrasi pada setiap proses operasional gudang, menggantikan sheet **`Ceklis kelengkapan`**, **`DOKUMENTASI PENERIMAAN`**, dan **`DOKUMENTASI PENGAMBILAN`** pada Excel manual.
 
 ## 13.2 Daftar Dokumen
 
-Terdapat delapan jenis dokumen utama:
+Terdapat delapan jenis dokumen utama (sesuai daftar ceklis kelengkapan BBPVP Semarang):
 
 1. Surat Pesanan.
 2. Faktur Pengiriman.
-3. Dokumentasi Pengiriman.
+3. Dokumentasi Pengiriman (foto barang datang dari penyedia).
 4. Permohonan Pengambilan (Bagian/Kejuruan).
-5. Berita Acara Pengambilan.
-6. Daftar Bahan.
-7. Dokumentasi Pengambilan.
+5. Berita Acara Pengambilan (`BA` Pengambilan Barang).
+6. Daftar Bahan (Lampiran Daftar Bahan).
+7. Dokumentasi Pengambilan (foto serah terima barang ke bagian/kejuruan).
 8. BAHP Gudang.
 
 ## 13.3 Pengelompokan Dokumen
@@ -797,12 +865,13 @@ Modul laporan digunakan untuk menghasilkan informasi operasional dan administras
 
 ### Laporan Kegiatan Pelatihan
 - Daftar Kegiatan Pelatihan.
-- Daftar Bahan per Kegiatan.
-- Kartu Bahan Pelatihan.
-- Laporan Sisa Bahan Pelatihan.
+- Formulir Usulan Kebutuhan Bahan Pelatihan (`Form 1`).
+- Daftar Bahan per Kegiatan (`Daftar Bahan`).
+- Kartu Bahan Pelatihan (`Form 2`: Stok Awal, Masuk, Keluar, Stok Akhir).
+- Laporan Sisa Bahan Pelatihan (`Form 4`: kondisi Baik, Rusak, Usang).
 
 ### Laporan Permintaan
-- Laporan Permintaan Barang.
+- Laporan Permintaan Barang / Formulir Bukti Permintaan Barang (`Form 3`).
 - Permintaan Belum Selesai.
 - Permintaan yang Dipenuhi Sebagian.
 - Riwayat Permintaan.
@@ -901,17 +970,17 @@ Berikut daftar entitas awal yang akan menjadi dasar penyusunan ERD.
 
 ## 17.2 Master Data
 
-- items
+- items (dilengkapi spesifikasi dan status aktif)
 - categories
 - units
 - suppliers
-- employees
+- employees (dilengkapi NIP, jabatan, pangkat/golongan, unit/bagian/kejuruan)
 - warehouse_locations
-- training_activities
+- training_activities (dilengkapi tahun anggaran, kejuruan/bagian, unit kerja, penanggung jawab)
 
 ## 17.3 Penerimaan Barang
 
-- receipts
+- receipts (dilengkapi nomor SP, tanggal SP, nama pekerjaan, penyedia, tanggal penerimaan)
 - receipt_details
 
 ## 17.4 Kegiatan dan Bahan
@@ -919,8 +988,9 @@ Berikut daftar entitas awal yang akan menjadi dasar penyusunan ERD.
 - training_materials
 - material_requirements
 - material_requirement_details
+- material_remaining_reports & material_remaining_details (untuk pencatatan kondisi sisa Baik / Rusak / Usang pada `Form 4`)
 
-Struktur akhir dapat disesuaikan untuk mendukung kartu bahan per kegiatan dan per barang.
+Struktur akhir dapat disesuaikan untuk mendukung kartu bahan per kegiatan (`Form 2`), kartu bahan per barang, dan laporan sisa bahan (`Form 4`).
 
 ## 17.5 Permintaan Barang
 
@@ -1021,7 +1091,7 @@ Mekanisme backup database dan file dokumen perlu disiapkan sebagai bagian dari o
 
 # 19. PRIORITAS PENGEMBANGAN
 
-## Tahap 1 — Fondasi Sistem
+## Tahap 1: Fondasi Sistem
 
 - Setup proyek Laravel 11.
 - Setup Blade.
@@ -1030,7 +1100,7 @@ Mekanisme backup database dan file dokumen perlu disiapkan sebagai bagian dari o
 - Role dan permission.
 - Dashboard dasar.
 
-## Tahap 2 — Master Data
+## Tahap 2: Master Data
 
 - Data barang.
 - Kategori.
@@ -1040,7 +1110,7 @@ Mekanisme backup database dan file dokumen perlu disiapkan sebagai bagian dari o
 - Lokasi gudang.
 - Kegiatan pelatihan.
 
-## Tahap 3 — Transaksi Penerimaan
+## Tahap 3: Transaksi Penerimaan
 
 - Penerimaan barang.
 - Detail penerimaan.
@@ -1048,14 +1118,14 @@ Mekanisme backup database dan file dokumen perlu disiapkan sebagai bagian dari o
 - Posting penerimaan.
 - Penambahan stok.
 
-## Tahap 4 — Kegiatan dan Bahan
+## Tahap 4: Kegiatan dan Bahan
 
 - Data kebutuhan bahan.
 - Kartu Bahan per kegiatan.
 - Kartu Bahan per barang.
 - Perhitungan sisa kebutuhan.
 
-## Tahap 5 — Permintaan dan Pengambilan
+## Tahap 5: Permintaan dan Pengambilan
 
 - Pembuatan permintaan.
 - Pemeriksaan stok.
@@ -1064,7 +1134,7 @@ Mekanisme backup database dan file dokumen perlu disiapkan sebagai bagian dari o
 - Pembaruan status permintaan.
 - Pengurangan stok aktual.
 
-## Tahap 6 — Dokumen dan Laporan
+## Tahap 6: Dokumen dan Laporan
 
 - Checklist dokumen.
 - Upload dan preview.
@@ -1074,7 +1144,7 @@ Mekanisme backup database dan file dokumen perlu disiapkan sebagai bagian dari o
 - Laporan permintaan dan pengambilan.
 - Export PDF dan Excel.
 
-## Tahap 7 — Penyempurnaan
+## Tahap 7: Penyempurnaan
 
 - Audit Trail.
 - Optimasi performa.
@@ -1107,24 +1177,27 @@ GudangHUB dianggap memenuhi kebutuhan awal apabila:
 
 ---
 
-# 21. KEPUTUSAN YANG MASIH PERLU DIKONFIRMASI
+# 21. KEPUTUSAN YANG SUDAH DITETAPKAN & PERLU DIKONFIRMASI
 
-Hal-hal berikut belum ditetapkan secara final dan perlu diputuskan sebelum atau selama penyusunan desain teknis.
+**Sudah ditetapkan pada tahap UI/UX & arsitektur awal:**
+1. **CSS framework:** Menggunakan **Tailwind CSS** + **Vite**.
+2. **Database:** Menggunakan **MySQL / MariaDB**.
+3. **Input cepat tabel barang:** Mendukung fitur salin-tempel (*copy-paste*) langsung dari Excel / Google Sheet pada formulir penerimaan barang.
 
-1. **CSS framework:** Bootstrap atau Tailwind CSS.
-2. **Database final:** MySQL atau database relasional lainnya.
-3. **Hak akses Admin Gudang:** apakah dapat mengubah seluruh Master Data atau hanya data tertentu.
-4. **Permintaan outstanding:** apakah sisa permintaan otomatis dapat dipenuhi ketika stok kembali tersedia atau harus diproses ulang oleh Admin.
-5. **Notifikasi stok:** apakah diperlukan peringatan stok minimum.
-6. **Pembatalan permintaan:** bagaimana prosedur pembatalan setelah sebagian barang diambil.
-7. **Template dokumen:** format resmi masing-masing dokumen.
-8. **BAHP Gudang:** definisi, isi, dan penempatan dokumen dalam alur transaksi.
-9. **Lokasi stok:** apakah satu barang dapat disimpan di beberapa lokasi gudang.
-10. **Stock opname:** apakah pencatatan stok opname dan penyesuaian stok diperlukan.
-11. **Barang rusak atau hilang:** bagaimana proses pencatatannya.
-12. **Nomor transaksi:** format penomoran penerimaan, permintaan, dan pengambilan.
-13. **Stok minimum:** apakah setiap barang memiliki batas minimum stok.
-14. **Saldo awal:** bagaimana proses memasukkan stok saat pertama kali sistem digunakan.
+**Hal-hal berikut masih perlu dikonfirmasi final sebelum atau selama implementasi penuh database & backend:**
+
+1. **Hak akses Admin Gudang:** apakah dapat mengubah seluruh Master Data atau hanya data tertentu.
+2. **Permintaan outstanding:** apakah sisa permintaan otomatis dapat dipenuhi ketika stok kembali tersedia atau harus diproses ulang oleh Admin.
+3. **Notifikasi stok:** apakah diperlukan peringatan stok minimum.
+4. **Pembatalan permintaan:** bagaimana prosedur pembatalan setelah sebagian barang diambil.
+5. **Template dokumen cetak:** penyesuaian kop surat resmi BBPVP Semarang dan tata letak final cetak PDF untuk `Form 1`, `Form 2`, `Form 3`, `Form 4`, `BA`, `Daftar Bahan`, dan `BAHP Gudang`.
+6. **BAHP Gudang:** definisi, isi, dan penempatan dokumen dalam alur transaksi (Penerimaan vs Pengambilan).
+7. **Lokasi stok:** apakah satu barang dapat disimpan di beberapa lokasi gudang.
+8. **Stock opname:** apakah pencatatan stok opname dan penyesuaian stok diperlukan.
+9. **Barang rusak atau hilang (termasuk sisa `Form 4`):** bagaimana alur tindak lanjut barang sisa berkondisi Baik, Rusak, dan Usang (apakah bisa dikembalikan menjadi stok gudang atau hanya dicatat sebagai laporan kegiatan).
+10. **Nomor transaksi:** format penomoran internal penerimaan (`RCV-YYYY-NNNN`), permintaan (`REQ-YYYY-NNNN`), dan pengambilan (`ISS-YYYY-NNNN`), serta relasinya dengan Nomor SP pengadaan.
+11. **Stok minimum:** apakah setiap barang memiliki batas minimum stok.
+12. **Saldo awal:** bagaimana proses memasukkan stok saat pertama kali sistem digunakan (migrasi stok awal).
 
 ---
 
@@ -1144,4 +1217,4 @@ Setelah PRD disetujui, dokumen pengembangan berikutnya adalah:
 
 ---
 
-**AKHIR DOKUMEN PRD GUDANGHUB VERSI 1.1**
+**AKHIR DOKUMEN PRD GUDANGHUB VERSI 1.2**

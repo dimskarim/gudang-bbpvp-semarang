@@ -22,8 +22,8 @@
                 <input type="password" placeholder="Ulangi password baru" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none">
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <a href="{{ route('dashboard') }}" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Batal</a>
-                <button type="button" data-demo-action="Password Anda berhasil diperbarui (simulasi UI)." class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Simpan Password</button>
+                <a href="{{ route('dashboard') }}" class="btn btn-secondary">Batal</a>
+                <button type="button" data-demo-action="Password Anda berhasil diperbarui (simulasi UI)." class="btn btn-primary">Simpan Password</button>
             </div>
         </form>
     </div>

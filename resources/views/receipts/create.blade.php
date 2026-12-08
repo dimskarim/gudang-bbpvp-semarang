@@ -7,7 +7,10 @@
 <div class="mx-auto max-w-4xl space-y-6">
     <x-page-header title="Catat Barang Masuk" description="Isi data pengiriman dan daftar barang yang diterima. Bisa langsung copy-paste dari Excel atau Google Sheets.">
         <x-slot:actions>
-            <a href="{{ route('receipts.index') }}" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">&larr; Kembali</a>
+            <a href="{{ route('receipts.index') }}" class="btn btn-secondary">
+                <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+                <span>Kembali</span>
+            </a>
         </x-slot:actions>
     </x-page-header>
 
@@ -19,30 +22,47 @@
                 <span class="text-xs tabular-nums text-slate-400">No. Otomatis: RCV-2026-0025</span>
             </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600">No. Surat Pesanan (Nomor SP)</label>
+                    <input type="text" placeholder="Contoh: EP-01KHAHWBYSMGB6ZNNQAJN3NY4Z" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600">Tanggal Pesanan</label>
+                    <input type="date" value="2026-02-13" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600">Tanggal Diterima *</label>
-                    <input type="date" value="2026-12-07" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                    <input type="date" value="2026-02-13" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-medium text-slate-600">Nama Pekerjaan / Pengadaan *</label>
+                    <input type="text" placeholder="Contoh: Pengadaan ATK LSP" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600">Bagian / Kejuruan Tujuan</label>
+                    <select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <option>LSP</option>
+                        <option>Kejuruan Teknik Las</option>
+                        <option>Kejuruan TIK</option>
+                        <option>Kejuruan Fashion Technology</option>
+                        <option>Bagian Umum</option>
+                    </select>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600">Penyedia / Supplier *</label>
                     <select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <option>CV Sumber Teknik Jaya</option>
-                        <option>PT Baja Pratama Mandiri</option>
-                        <option>PT Kabel Nusantara</option>
+                        @foreach($suppliers as $sup)
+                            <option>{{ $sup['nama'] }}</option>
+                        @endforeach
                     </select>
                 </div>
-                <div>
+                <div class="sm:col-span-2">
                     <label class="block text-xs font-medium text-slate-600">Disimpan di Lokasi *</label>
                     <select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <option>Gudang Utama BBPVP</option>
-                        <option>Ruang Penyimpanan Bahan Las</option>
-                        <option>Rak Komponen Listrik &amp; Otomasi</option>
+                        <option>Gudang Utama BBPVP Semarang</option>
+                        <option>LSP BBPVP Semarang</option>
                     </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-600">No. Surat Pesanan (Opsional)</label>
-                    <input type="text" placeholder="Contoh: SP-089/BBPVP/XII/2026" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                 </div>
             </div>
         </div>
@@ -55,13 +75,13 @@
                     <p class="text-xs text-slate-400">Pilih barang di tabel atau tempel beberapa baris sekaligus dari Excel / Google Sheets.</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" data-modal-open="modal-paste-excel"
-                            class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                        Tempel dari Excel / Sheet
+                    <button type="button" data-modal-open="modal-paste-excel" class="btn btn-secondary btn-sm">
+                        <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" /></svg>
+                        <span>Tempel dari Excel / Sheet</span>
                     </button>
-                    <button type="button" id="add-receipt-row"
-                            class="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100">
-                        + Tambah Baris
+                    <button type="button" id="add-receipt-row" class="btn btn-soft btn-sm">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                        <span>Tambah Baris</span>
                     </button>
                 </div>
             </div>
@@ -83,11 +103,9 @@
                             <td class="row-num px-3 py-2.5 tabular-nums text-slate-500">1</td>
                             <td class="py-2.5 pr-3">
                                 <select data-col="item" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                                    <option value="BRG-LAS-001">BRG-LAS-001 — Elektroda Las E6013 2.6mm (kg)</option>
-                                    <option value="BRG-LAS-002">BRG-LAS-002 — Pelat Baja Mild Steel 6mm (lembar)</option>
-                                    <option value="BRG-ELK-014">BRG-ELK-014 — Kabel NYM 3x2.5mm (meter)</option>
-                                    <option value="BRG-ELK-021">BRG-ELK-021 — MCB 1 Phase 10A (buah)</option>
-                                    <option value="BRG-BSN-005">BRG-BSN-005 — Kain Katun Toyobo Polos (meter)</option>
+                                    @foreach($items as $it)
+                                        <option value="{{ $it['kode'] }}">{{ $it['nama'] }} ({{ $it['spek'] }}, {{ $it['satuan'] }})</option>
+                                    @endforeach
                                 </select>
                                 <span data-match-hint class="mt-1 hidden text-xs text-amber-600"></span>
                             </td>
@@ -114,8 +132,9 @@
                         <div>
                             <label class="block text-xs font-medium text-slate-600">Petugas Penerima</label>
                             <select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                                <option>Siti Rahmawati, A.Md</option>
-                                <option>Budi Santoso, S.Kom</option>
+                                @foreach($warehouseStaff as $ws)
+                                    <option>{{ $ws['nama'] }} ({{ $ws['jabatan'] }})</option>
+                                @endforeach
                             </select>
                         </div>
                         <div>
@@ -139,14 +158,13 @@
         <div class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-xs text-slate-400">Draft belum menambah stok. Stok bertambah saat Anda memilih <strong>Simpan &amp; Masuk Stok</strong>.</p>
             <div class="flex flex-wrap items-center justify-end gap-2.5">
-                <a href="{{ route('receipts.index') }}" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</a>
-                <button type="button" data-demo-action="Disimpan sebagai Draft (stok gudang belum bertambah)."
-                        class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <a href="{{ route('receipts.index') }}" class="btn btn-secondary">Batal</a>
+                <button type="button" data-demo-action="Disimpan sebagai Draft (stok gudang belum bertambah)." class="btn btn-soft">
                     Simpan Draft
                 </button>
-                <button type="button" data-demo-action="Barang masuk berhasil diposting. Stok gudang langsung bertambah."
-                        class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
-                    Simpan &amp; Masuk Stok
+                <button type="button" data-demo-action="Barang masuk berhasil diposting. Stok gudang langsung bertambah." class="btn btn-primary">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Simpan &amp; Masuk Stok</span>
                 </button>
             </div>
         </div>
@@ -157,12 +175,12 @@
 <x-modal id="modal-paste-excel" title="Tempel Data dari Excel / Google Sheets" maxWidth="max-w-xl">
     <div class="space-y-4">
         <p class="text-xs text-slate-500">
-            Copy baris dari Excel / Google Sheets lalu tekan <strong class="text-slate-700">Ctrl+V</strong> di bawah.
-            Urutan kolom: <strong class="text-slate-700">Kode/Nama Barang</strong>, <strong class="text-slate-700">Jumlah</strong>, <strong class="text-slate-700">Harga</strong> (opsional), <strong class="text-slate-700">Kondisi</strong> (opsional).
+            Copy baris dari Excel / Google Sheets (misal dari tabel <strong>Daftar Bahan</strong> sheet Master) lalu tekan <strong class="text-slate-700">Ctrl+V</strong> di bawah.
+            Mendukung format <strong>No | Nama Barang | Spesifikasi | Jumlah | Satuan</strong> atau <strong>Barang | Jumlah | Harga | Kondisi</strong>.
         </p>
 
         <textarea id="excel-paste-input" rows="5"
-                  placeholder="Contoh:&#10;BRG-LAS-001	80	38000	Baik&#10;Pelat Baja Mild Steel 6mm	40	95000	Baik"
+                  placeholder="Contoh dari Excel Master:&#10;1	Remover stapler	SDI	3	pcs&#10;2	Kertas HVS	70/A4 SIDU	6	rim"
                   class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm placeholder-slate-400 focus:border-brand-500 focus:outline-none"></textarea>
 
         <div class="flex items-center justify-between text-xs">
@@ -174,8 +192,8 @@
         </div>
 
         <div class="flex justify-end gap-2 pt-1">
-            <button type="button" data-modal-close="modal-paste-excel" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Batal</button>
-            <button type="button" id="apply-excel-paste" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Masukkan ke Tabel</button>
+            <button type="button" data-modal-close="modal-paste-excel" class="btn btn-secondary">Batal</button>
+            <button type="button" id="apply-excel-paste" class="btn btn-primary">Masukkan ke Tabel</button>
         </div>
     </div>
 </x-modal>
@@ -254,24 +272,37 @@
                 }
 
                 const itemText = cols[0] || '';
-                const qty = parseNumber(cols[1]) || '1';
+                let qty = '1';
                 let price = '';
                 let condition = 'Baik';
+                let specText = '';
 
-                if (cols.length === 3) {
-                    const maybePrice = parseNumber(cols[2]);
-                    if (maybePrice !== '' && /^\d[\d.,\s]*$/i.test(cols[2].replace(/rp/gi, '').trim())) {
-                        price = maybePrice;
-                    } else if (cols[2]) {
-                        condition = cols[2];
+                // Deteksi format Excel BBPVP: [Nama Barang, Spesifikasi, Jumlah, Satuan]
+                const col1IsNumber = cols.length >= 2 && /^\d+([.,]\d+)?$/.test(cols[1].trim());
+                const col2IsNumber = cols.length >= 3 && /^\d+([.,]\d+)?$/.test(cols[2].trim());
+
+                if (!col1IsNumber && col2IsNumber) {
+                    specText = cols[1] || '';
+                    qty = parseNumber(cols[2]) || '1';
+                    const unit = cols[3] || '';
+                    condition = unit ? `Baik (${unit})` : 'Baik';
+                } else {
+                    qty = parseNumber(cols[1]) || '1';
+                    if (cols.length === 3) {
+                        const maybePrice = parseNumber(cols[2]);
+                        if (maybePrice !== '' && /^\d[\d.,\s]*$/i.test(cols[2].replace(/rp/gi, '').trim())) {
+                            price = maybePrice;
+                        } else if (cols[2]) {
+                            condition = cols[2];
+                        }
+                    } else if (cols.length >= 4) {
+                        price = parseNumber(cols[2]);
+                        if (cols[3]) condition = cols[3];
                     }
-                } else if (cols.length >= 4) {
-                    price = parseNumber(cols[2]);
-                    if (cols[3]) condition = cols[3];
                 }
 
                 if (itemText) {
-                    parsed.push({ itemText, qty, price, condition });
+                    parsed.push({ itemText, specText, qty, price, condition });
                 }
             });
 
@@ -303,7 +334,8 @@
                     if (matchedIdx >= 0) {
                         select.selectedIndex = matchedIdx;
                     } else if (hint) {
-                        hint.textContent = `Dari sheet: "${data.itemText}" (silakan sesuaikan pilihan barang)`;
+                        const spekInfo = data.specText ? ` (${data.specText})` : '';
+                        hint.textContent = `Dari sheet: "${data.itemText}${spekInfo}" (sesuaikan dengan master barang)`;
                         hint.classList.remove('hidden');
                     }
                 }

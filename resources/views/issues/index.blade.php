@@ -5,11 +5,11 @@
 
 @section('content')
 <div class="space-y-6">
-    <x-page-header title="Pengambilan Barang" description="Catat pengeluaran barang berdasarkan permintaan asal. Stok berkurang saat transaksi diposting.">
+    <x-page-header title="Penyerahan &amp; Berita Acara" description="Catat penyerahan barang fisik dan cetak Berita Acara (BA) beserta Daftar Bahan.">
         <x-slot:actions>
-            <a href="{{ route('issues.create') }}"
-               class="rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700">
-                + Catat Pengambilan
+            <a href="{{ route('issues.create') }}" class="btn btn-primary">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                <span>Catat Pengambilan</span>
             </a>
         </x-slot:actions>
     </x-page-header>
@@ -43,9 +43,7 @@
                 </thead>
                 <tbody id="issues-table-body" class="divide-y divide-slate-100">
                     @foreach([
-                        ['no' => 'ISS-2026-0031', 'tgl' => '07 Des 2026', 'req' => 'REQ-2026-0038', 'penerima' => 'Andi Pratama, S.T.', 'petugas' => 'Siti Rahmawati', 'ringkas' => 'Elektroda E6013 (70 kg — Parsial)', 'status' => 'diposting'],
-                        ['no' => 'ISS-2026-0030', 'tgl' => '06 Des 2026', 'req' => 'REQ-2026-0035', 'penerima' => 'Bagian Umum', 'petugas' => 'Siti Rahmawati', 'ringkas' => 'Freon R32 & Pipa AC (12 pcs)', 'status' => 'diposting'],
-                        ['no' => 'ISS-2026-0029', 'tgl' => '03 Des 2026', 'req' => 'REQ-2026-0032', 'penerima' => 'Dewi Lestari, S.Pd', 'petugas' => 'Siti Rahmawati', 'ringkas' => 'Kain Katun Toyobo (40 m)', 'status' => 'diposting'],
+                        ['no' => 'ISS-2026-0031', 'tgl' => '24 Feb 2026', 'req' => 'REQ-2026-0038', 'keg' => 'Pengadaan ATK LSP', 'penerima' => 'Nur Tri Anggraini, S.Pd. (LSP)', 'petugas' => 'Jumadi (Tim Pendukung PPK)', 'ringkas' => 'Paket ATK LSP (34 item, 108 unit)', 'status' => 'diposting'],
                     ] as $iss)
                         <tr data-filter-row class="hover:bg-slate-50/60">
                             <td class="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums text-slate-700">{{ $loop->iteration }}</td>
@@ -53,7 +51,7 @@
                             <td class="px-5 py-3.5">
                                 <a href="{{ route('issues.show', ['code' => $iss['no']]) }}" class="font-medium text-slate-900 hover:text-brand-600">{{ $iss['ringkas'] }}</a>
                                 <p class="text-xs text-slate-400">
-                                    Permintaan: <a href="{{ route('requests.show', ['code' => $iss['req']]) }}" class="hover:text-brand-600 hover:underline">{{ $iss['req'] }}</a>
+                                    Untuk: <a href="{{ route('requests.show', ['code' => $iss['req']]) }}" class="hover:text-brand-600 hover:underline">{{ $iss['keg'] }}</a>
                                 </p>
                             </td>
                             <td class="px-5 py-3.5">
@@ -72,7 +70,7 @@
                 </tbody>
             </table>
         </div>
-        <x-pagination :from="1" :to="3" :total="31" />
+        <x-pagination :perPage="20" :from="1" :to="1" :total="1" />
     </div>
 </div>
 @endsection

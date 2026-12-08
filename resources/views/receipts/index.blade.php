@@ -5,15 +5,15 @@
 
 @section('content')
 <div class="space-y-6">
-    <x-page-header title="Barang Masuk" description="Catat barang datang dari penyedia. Status Draft belum menambah stok sampai transaksi diposting.">
+    <x-page-header title="Barang Masuk" description="Catat barang datang dari penyedia. Stok gudang bertambah otomatis saat disimpan masuk stok.">
         <x-slot:actions>
-            <button type="button" data-modal-open="modal-import-penerimaan"
-                    class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                Import Excel
+            <button type="button" data-modal-open="modal-import-penerimaan" class="btn btn-secondary">
+                <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                <span>Import Excel</span>
             </button>
-            <a href="{{ route('receipts.create') }}"
-               class="rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700">
-                + Catat Barang Masuk
+            <a href="{{ route('receipts.create') }}" class="btn btn-primary">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                <span>Catat Barang Masuk</span>
             </a>
         </x-slot:actions>
     </x-page-header>
@@ -27,9 +27,7 @@
             <div class="flex flex-wrap items-center gap-2.5">
                 <select id="filter-rcv-sup" data-filter-select class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none">
                     <option value="">Semua Penyedia</option>
-                    <option value="CV Sumber Teknik Jaya">CV Sumber Teknik Jaya</option>
-                    <option value="PT Baja Pratama Mandiri">PT Baja Pratama Mandiri</option>
-                    <option value="PT Kabel Nusantara">PT Kabel Nusantara</option>
+                    <option value="CV. Setia">CV. Setia</option>
                 </select>
                 <select id="filter-rcv-status" data-filter-select class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none">
                     <option value="">Semua Status</option>
@@ -53,9 +51,7 @@
                 </thead>
                 <tbody id="receipts-table-body" class="divide-y divide-slate-100">
                     @foreach([
-                        ['no' => 'RCV-2026-0024', 'tgl' => '07 Des 2026', 'sup' => 'CV Sumber Teknik Jaya', 'sub' => 'SP-088/BBPVP/XII/2026 • Gudang Utama', 'items' => '3 jenis (120 unit)', 'status' => 'diposting'],
-                        ['no' => 'RCV-2026-0023', 'tgl' => '06 Des 2026', 'sup' => 'PT Kabel Nusantara', 'sub' => 'SP-087/BBPVP/XII/2026 • Rak Listrik', 'items' => '4 jenis (250 unit)', 'status' => 'draft'],
-                        ['no' => 'RCV-2026-0022', 'tgl' => '04 Des 2026', 'sup' => 'PT Baja Pratama Mandiri', 'sub' => 'SP-084/BBPVP/XI/2026 • Ruang Bahan Las', 'items' => '2 jenis (180 unit)', 'status' => 'diposting'],
+                        ['no' => 'RCV-2026-0024', 'tgl' => '13 Feb 2026', 'sup' => 'CV. Setia', 'sub' => 'Pengadaan ATK LSP - Gudang Utama BBPVP Semarang (Bagian LSP)', 'items' => '34 jenis (108 unit)', 'status' => 'diposting'],
                     ] as $r)
                         <tr data-filter-row class="hover:bg-slate-50/60">
                             <td class="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums text-slate-700">{{ $loop->iteration }}</td>
@@ -77,7 +73,7 @@
                 </tbody>
             </table>
         </div>
-        <x-pagination :from="1" :to="3" :total="24" />
+        <x-pagination :perPage="20" :from="1" :to="1" :total="1" />
     </div>
 </div>
 
@@ -86,8 +82,8 @@
         <p class="text-sm text-slate-600">Unggah file .xlsx untuk membuat draf penerimaan barang secara otomatis.</p>
         <input type="file" accept=".xlsx,.xls" class="block w-full rounded-lg border border-slate-200 p-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-brand-700">
         <div class="flex justify-end gap-2">
-            <button type="button" data-modal-close="modal-import-penerimaan" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600">Batal</button>
-            <button type="button" data-demo-action="Draft penerimaan dari Excel berhasil diimpor (simulasi UI)." data-close-modal="modal-import-penerimaan" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white">Proses Import</button>
+            <button type="button" data-modal-close="modal-import-penerimaan" class="btn btn-secondary">Batal</button>
+            <button type="button" data-demo-action="Draft penerimaan dari Excel berhasil diimpor (simulasi UI)." data-close-modal="modal-import-penerimaan" class="btn btn-primary">Proses Import</button>
         </div>
     </div>
 </x-modal>
