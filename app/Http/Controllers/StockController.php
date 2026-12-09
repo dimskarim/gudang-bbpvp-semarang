@@ -28,7 +28,7 @@ class StockController extends Controller
         $categories = Category::where('status', 'aktif')->orderBy('nama')->get();
         $locations = Location::where('status', 'aktif')->orderBy('nama')->get();
 
-        return view('stocks.index', compact('balances', 'allItems', 'categories', 'locations'));
+        return view('admin-gudang.stocks.index', compact('balances', 'allItems', 'categories', 'locations'));
     }
 
     public function card(string $code = 'BRG-ATK-001')
@@ -43,7 +43,7 @@ class StockController extends Controller
             ->latest('id')
             ->get();
 
-        return view('stocks.card', compact('item', 'currentStock', 'movements'));
+        return view('admin-gudang.stocks.card', compact('item', 'currentStock', 'movements'));
     }
 
     public function storeOpeningBalance(Request $request)

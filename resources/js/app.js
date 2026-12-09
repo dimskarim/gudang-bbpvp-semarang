@@ -261,15 +261,35 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Password visibility toggle
+    // Password visibility toggle with animated icon transition
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const inputId = btn.getAttribute('data-toggle-password');
             const input = inputId ? document.getElementById(inputId) : null;
             if (!input) return;
-            const isPassword = input.type === 'password';
-            input.type = isPassword ? 'text' : 'password';
-            btn.setAttribute('aria-pressed', String(isPassword));
+            const showPlain = input.type === 'password';
+            input.type = showPlain ? 'text' : 'password';
+            btn.setAttribute('aria-pressed', String(showPlain));
+            btn.classList.toggle('text-brand-600', showPlain);
+            btn.classList.toggle('text-slate-400', !showPlain);
+
+            const eyeOpen = btn.querySelector('[data-eye-open]');
+            const eyeClosed = btn.querySelector('[data-eye-closed]');
+            if (eyeOpen && eyeClosed) {
+                eyeOpen.classList.toggle('opacity-0', showPlain);
+                eyeOpen.classList.toggle('scale-75', showPlain);
+                eyeOpen.classList.toggle('-rotate-12', showPlain);
+                eyeOpen.classList.toggle('opacity-100', !showPlain);
+                eyeOpen.classList.toggle('scale-100', !showPlain);
+                eyeOpen.classList.toggle('rotate-0', !showPlain);
+
+                eyeClosed.classList.toggle('opacity-100', showPlain);
+                eyeClosed.classList.toggle('scale-100', showPlain);
+                eyeClosed.classList.toggle('rotate-0', showPlain);
+                eyeClosed.classList.toggle('opacity-0', !showPlain);
+                eyeClosed.classList.toggle('scale-75', !showPlain);
+                eyeClosed.classList.toggle('rotate-12', !showPlain);
+            }
         });
     });
 

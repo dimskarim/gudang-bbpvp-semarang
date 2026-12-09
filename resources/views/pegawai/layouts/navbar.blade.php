@@ -8,40 +8,41 @@ $canTraining = $authUser?->canAccessModule('training_materials') ?? false;
 $canRequests = $authUser?->canAccessModule('requests') ?? false;
 @endphp
 
-<header class="sticky top-0 z-20 border-b border-blue-100 bg-white/95 backdrop-blur print:hidden">
-    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <!-- Brand -->
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 shrink-0">
-            <img src="{{ asset('images/logo-kemnaker.png') }}" alt="Logo KEMNAKER" class="h-8 w-8 shrink-0 object-contain">
-            <div class="leading-tight">
-                <span class="block text-sm font-bold tracking-tight text-slate-900">Gudang<span class="text-brand-600">HUB</span></span>
-                <span class="block text-[11px] text-slate-400">BBPVP Semarang</span>
-            </div>
-        </a>
-
-        <!-- Center Navigation -->
-        <nav class="hidden md:flex items-center gap-1 rounded-xl bg-slate-100/80 p-1 text-xs font-medium" aria-label="Navigasi Pegawai">
-            <a href="{{ route('dashboard') }}"
-               class="rounded-lg px-3.5 py-1.5 transition {{ request()->routeIs('dashboard') ? 'bg-white text-brand-700 font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                Beranda
+<header class="sticky top-0 z-20 border-b border-blue-200/70 bg-white/95 shadow-sm shadow-brand-900/[0.04] backdrop-blur print:hidden">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <!-- Brand & Menu -->
+        <div class="flex items-center gap-6">
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 shrink-0">
+                <img src="{{ asset('images/logo-kemnaker.png') }}" alt="Logo KEMNAKER" class="h-9 w-9 shrink-0 object-contain">
+                <div class="leading-tight">
+                    <span class="block text-sm font-bold tracking-tight text-brand-800">GudangHUB</span>
+                    <span class="block text-[11px] font-medium text-brand-600/80">BBPVP Semarang</span>
+                </div>
             </a>
-            @if($canRequests)
-                <a href="{{ route('requests.create') }}"
-                   class="rounded-lg px-3.5 py-1.5 transition {{ request()->routeIs('requests.create') ? 'bg-white text-brand-700 font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                    Ajukan Permintaan
+
+            <nav class="hidden md:flex items-center gap-1.5 text-sm" aria-label="Navigasi Pegawai">
+                <a href="{{ route('dashboard') }}"
+                   class="rounded-lg px-3.5 py-1.5 font-medium transition {{ request()->routeIs('dashboard') ? 'bg-brand-600 text-white shadow-sm shadow-brand-600/20' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700' }}">
+                    Beranda
                 </a>
-                <a href="{{ route('requests.index') }}"
-                   class="rounded-lg px-3.5 py-1.5 transition {{ request()->routeIs('requests.index') || request()->routeIs('requests.show') ? 'bg-white text-brand-700 font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                    Riwayat
-                </a>
-            @endif
-            @if($canTraining)
-                <a href="{{ route('training-materials.index') }}"
-                   class="rounded-lg px-3.5 py-1.5 transition {{ request()->routeIs('training-materials.*') ? 'bg-white text-brand-700 font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                    Rencana Bahan
-                </a>
-            @endif
-        </nav>
+                @if($canRequests)
+                    <a href="{{ route('requests.create') }}"
+                       class="rounded-lg px-3.5 py-1.5 font-medium transition {{ request()->routeIs('requests.create') ? 'bg-brand-600 text-white shadow-sm shadow-brand-600/20' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700' }}">
+                        Ajukan Permintaan
+                    </a>
+                    <a href="{{ route('requests.index') }}"
+                       class="rounded-lg px-3.5 py-1.5 font-medium transition {{ request()->routeIs('requests.index') || request()->routeIs('requests.show') ? 'bg-brand-600 text-white shadow-sm shadow-brand-600/20' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700' }}">
+                        Riwayat Permintaan
+                    </a>
+                @endif
+                @if($canTraining)
+                    <a href="{{ route('training-materials.index') }}"
+                       class="rounded-lg px-3.5 py-1.5 font-medium transition {{ request()->routeIs('training-materials.*') ? 'bg-brand-600 text-white shadow-sm shadow-brand-600/20' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700' }}">
+                        Rencana Bahan
+                    </a>
+                @endif
+            </nav>
+        </div>
 
         <!-- Actions & User Menu -->
         <div class="flex items-center gap-2.5">

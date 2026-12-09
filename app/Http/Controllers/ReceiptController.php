@@ -31,7 +31,7 @@ class ReceiptController extends Controller
 
         $suppliers = Supplier::orderBy('nama')->get();
 
-        return view('receipts.index', compact('receipts', 'suppliers'));
+        return view('admin-gudang.receipts.index', compact('receipts', 'suppliers'));
     }
 
     public function create()
@@ -45,7 +45,7 @@ class ReceiptController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view('receipts.create', compact('nextCode', 'items', 'suppliers', 'locations', 'warehouseStaff'));
+        return view('admin-gudang.receipts.create', compact('nextCode', 'items', 'suppliers', 'locations', 'warehouseStaff'));
     }
 
     public function store(Request $request)
@@ -211,7 +211,7 @@ class ReceiptController extends Controller
             ->orWhere(fn ($q) => $q->where('process_type', 'Penerimaan')->where('title', 'like', '%' . ($receipt->supplier?->nama ?? '') . '%'))
             ->get();
 
-        return view('receipts.show', compact('receipt', 'documents'));
+        return view('admin-gudang.receipts.show', compact('receipt', 'documents'));
     }
 
     public function postDraft(string $code)

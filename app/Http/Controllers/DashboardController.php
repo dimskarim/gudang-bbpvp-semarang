@@ -110,7 +110,7 @@ class DashboardController extends Controller
                 ->where('status', 'selesai')
                 ->count();
 
-            return view('dashboard.pegawai', compact(
+            return view('pegawai.dashboard.index', compact(
                 'myRequests',
                 'activities',
                 'myTotalCount',
@@ -119,7 +119,7 @@ class DashboardController extends Controller
             ));
         }
 
-        return view('dashboard.index', compact(
+        return view('admin-gudang.dashboard.index', compact(
             'periode',
             'since',
             'stats',

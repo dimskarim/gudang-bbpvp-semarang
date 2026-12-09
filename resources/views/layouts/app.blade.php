@@ -28,12 +28,12 @@
 
         <div class="flex min-h-screen min-w-0 flex-col {{ $isPegawaiPortal ? '' : 'lg:pl-64' }} print:pl-0">
             @if($isPegawaiPortal)
-                @include('layouts.partials.pegawai-navbar')
+                @include('pegawai.layouts.navbar')
             @else
                 @include('layouts.partials.topbar', ['activeRole' => $activeRole ?? 'super_admin'])
             @endif
 
-            <main class="flex-1 min-w-0 {{ $isPegawaiPortal ? 'mx-auto w-full max-w-5xl' : '' }} px-4 py-6 sm:px-6 lg:px-8 print:p-0">
+            <main class="flex-1 min-w-0 {{ $isPegawaiPortal ? 'mx-auto w-full max-w-6xl' : '' }} px-4 py-6 sm:px-6 lg:px-8 print:p-0">
                 @if (session('success'))
                     <x-alert type="success" class="mb-5 print:hidden">{{ session('success') }}</x-alert>
                 @endif

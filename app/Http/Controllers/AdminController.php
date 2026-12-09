@@ -21,7 +21,7 @@ class AdminController extends Controller
         $users = User::orderBy('id')->get();
         $permissions = RolePermission::orderBy('id')->get();
 
-        return view('admin.users.index', compact('tab', 'users', 'permissions'));
+        return view('super-admin.users.index', compact('tab', 'users', 'permissions'));
     }
 
     public function storeUser(Request $request)
@@ -99,6 +99,6 @@ class AdminController extends Controller
     {
         $logs = AuditLog::latest('id')->get();
 
-        return view('admin.audit-logs.index', compact('logs'));
+        return view('super-admin.audit-logs.index', compact('logs'));
     }
 }
