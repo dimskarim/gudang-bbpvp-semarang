@@ -12,14 +12,38 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+@php
+    $isPegawaiPortal = ($authUser?->isPegawai() ?? false)
+        && !($authUser?->canAccessModule('receipts') ?? false)
+        && !($authUser?->canAccessModule('issues') ?? false)
+        && !($authUser?->canAccessModule('documents_reports') ?? false)
+        && !($authUser?->canAccessModule('master') ?? false)
+        && !($authUser?->canAccessModule('admin') ?? false);
+@endphp
 <body class="h-full bg-[#f4f7fc] text-sm text-slate-700 font-sans">
     <div class="min-h-full">
-        @include('layouts.partials.sidebar', ['activeRole' => $activeRole ?? 'super_admin'])
+        @if(!$isPegawaiPortal)
+            @include('layouts.partials.sidebar', ['activeRole' => $activeRole ?? 'super_admin'])
+        @endif
 
-        <div class="flex min-h-screen flex-col lg:pl-64 print:pl-0">
-            @include('layouts.partials.topbar', ['activeRole' => $activeRole ?? 'super_admin'])
+        <div class="flex min-h-screen min-w-0 flex-col {{ $isPegawaiPortal ? '' : 'lg:pl-64' }} print:pl-0">
+            @if($isPegawaiPortal)
+                @include('layouts.partials.pegawai-navbar')
+            @else
+                @include('layouts.partials.topbar', ['activeRole' => $activeRole ?? 'super_admin'])
+            @endif
 
-            <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
+            <main class="flex-1 min-w-0 {{ $isPegawaiPortal ? 'mx-auto w-full max-w-5xl' : '' }} px-4 py-6 sm:px-6 lg:px-8 print:p-0">
+                @if (session('success'))
+                    <x-alert type="success" class="mb-5 print:hidden">{{ session('success') }}</x-alert>
+                @endif
+
+                @if ($errors->any())
+                    <x-alert type="error" class="mb-5 print:hidden" title="Periksa Input">
+                        {{ $errors->first() }}
+                    </x-alert>
+                @endif
+
                 <div id="ui-toast"
                      class="mb-5 hidden items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 print:hidden">
                     <p id="ui-toast-message" class="font-medium"></p>
@@ -41,33 +65,33 @@
     </div>
 
     <!-- Modal Panduan Alur Penggunaan (Akses dari halaman mana saja) -->
-    <x-modal id="modal-panduan-alur" title="Cara Menggunakan GudangHUB (4 Langkah Utama)" maxWidth="max-w-2xl">
+    <x-modal id="modal-panduan-alur" title="Cara Menggunakan GudangHUB (Sesuai Alur Paket SP Excel)" maxWidth="max-w-2xl">
         <div class="space-y-4 text-sm">
-            <p class="text-slate-600">Aplikasi ini menggantikan pencatatan Excel manual menjadi alur yang urut dan otomatis menghitung stok:</p>
+            <p class="text-slate-600">Seluruh dokumen terhubung ke <strong>Nomor SP / Paket Kegiatan</strong> tanpa perlu copy-paste file Excel berulang kali:</p>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <a href="{{ route('training-materials.index') }}" class="rounded-xl border border-blue-100 bg-brand-50/40 p-3.5 hover:border-brand-300 transition">
-                    <p class="text-xs font-bold text-brand-700">1. RENCANA BAHAN (Form 1)</p>
-                    <p class="mt-1 font-medium text-slate-900">Catat kebutuhan bahan kegiatan</p>
-                    <p class="mt-1 text-xs text-slate-500">Hanya perkiraan kebutuhan. Belum mengurangi stok gudang.</p>
+                    <p class="text-xs font-bold text-brand-700">1. RENCANA BAHAN (Form 1 - Opsional)</p>
+                    <p class="mt-1 font-medium text-slate-900">Susun usulan bahan pelatihan</p>
+                    <p class="mt-1 text-xs text-slate-500">Untuk pengadaan ATK rutin bagian, dapat langsung mulai dari Barang Masuk per SP.</p>
                 </a>
                 <a href="{{ route('receipts.create') }}" class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5 hover:border-emerald-300 transition">
-                    <p class="text-xs font-bold text-emerald-700">2. BARANG MASUK (+ Stok)</p>
-                    <p class="mt-1 font-medium text-slate-900">Terima kiriman dari penyedia</p>
-                    <p class="mt-1 text-xs text-slate-500">Bisa langsung salin-tempel dari Excel/Sheet. Stok otomatis bertambah.</p>
+                    <p class="text-xs font-bold text-emerald-700">2. BARANG MASUK PER SP (+ Stok)</p>
+                    <p class="mt-1 font-medium text-slate-900">Catat SP &amp; salin-tempel daftar bahan</p>
+                    <p class="mt-1 text-xs text-slate-500">Item baru otomatis masuk Master Barang &amp; membentuk ceklis 8 berkas SP.</p>
                 </a>
                 <a href="{{ route('requests.index') }}" class="rounded-xl border border-amber-200 bg-amber-50/40 p-3.5 hover:border-amber-300 transition">
-                    <p class="text-xs font-bold text-amber-700">3. PERMINTAAN &amp; PENYERAHAN (- Stok)</p>
-                    <p class="mt-1 font-medium text-slate-900">Proses permintaan &amp; cetak BA</p>
-                    <p class="mt-1 text-xs text-slate-500">Bagian/kejuruan minta barang (Form 3), lalu gudang serahkan &amp; cetak Berita Acara.</p>
+                    <p class="text-xs font-bold text-amber-700">3. PERMINTAAN (Form 3) &amp; BA (- Stok)</p>
+                    <p class="mt-1 font-medium text-slate-900">Ajukan permintaan &amp; cetak Berita Acara</p>
+                    <p class="mt-1 text-xs text-slate-500">Terhubung ke Nomor SP; BA &amp; Daftar Bahan terbentuk otomatis dengan tanggal terbilang.</p>
                 </a>
                 <a href="{{ route('documents.index') }}" class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3.5 hover:border-indigo-300 transition">
-                    <p class="text-xs font-bold text-indigo-700">4. STOK, BERKAS &amp; SISA BAHAN</p>
-                    <p class="mt-1 font-medium text-slate-900">Pantau sisa stok &amp; 8 berkas wajib</p>
-                    <p class="mt-1 text-xs text-slate-500">Cek Kartu Stok (Form 2), lengkapi berkas/foto, &amp; lapor sisa bahan (Form 4).</p>
+                    <p class="text-xs font-bold text-indigo-700">4. FORM 2, FORM 4 &amp; CEKLIS 8 BERKAS</p>
+                    <p class="mt-1 font-medium text-slate-900">Pantau kelengkapan berkas per Nomor SP</p>
+                    <p class="mt-1 text-xs text-slate-500">Cek Kartu Bahan (Form 2), lapor sisa Baik/Rusak/Usang (Form 4), &amp; ceklis 8 berkas SP.</p>
                 </a>
             </div>
             <div class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
-                <strong class="text-slate-800">Tips:</strong> Data pegawai, barang, penyedia, dan kegiatan cukup diatur sekali di menu <strong>Data Master</strong> di sidebar kiri.
+                <strong class="text-slate-800">Tips:</strong> Data nominatif pegawai (`Nomi`), penyedia, dan kegiatan tersimpan di menu <strong>Data Master</strong>, sehingga nama &amp; NIP penanda tangan langsung terpilih.
             </div>
             <div class="flex justify-end">
                 <button type="button" data-modal-close="modal-panduan-alur" class="btn btn-primary btn-sm">Mengerti</button>

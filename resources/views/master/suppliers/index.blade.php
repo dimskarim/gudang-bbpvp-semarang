@@ -7,7 +7,9 @@
 <div class="space-y-6">
     <x-page-header title="Data Penyedia" description="Daftar rekanan penyedia barang gudang.">
         <x-slot:actions>
-            <button type="button" data-modal-open="modal-penyedia" class="btn btn-primary">
+            <button type="button"
+                    data-modal-create="{{ json_encode(['modalId' => 'modal-penyedia', 'formId' => 'form-penyedia', 'action' => route('master.suppliers.store')]) }}"
+                    class="btn btn-primary">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
                 <span>Tambah Penyedia</span>
             </button>
@@ -36,16 +38,18 @@
                         <tr data-filter-row class="hover:bg-slate-50/60">
                             <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-700">{{ $loop->iteration }}</td>
                             <td class="px-5 py-3.5">
-                                <p class="font-medium text-slate-900">{{ $sup['nama'] }}</p>
-                                <p class="text-xs text-slate-400">{{ $sup['ket'] ?? $sup['alamat'] }}</p>
+                                <p class="font-medium text-slate-900">{{ $sup->nama }}</p>
+                                <p class="text-xs text-slate-400">{{ $sup->ket ?? $sup->alamat }}</p>
                             </td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-slate-700">{{ $sup['kontak'] }}</td>
+                            <td class="whitespace-nowrap px-5 py-3.5 text-slate-700">{{ $sup->kontak ?? '-' }}</td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">
-                                <span class="block">{{ $sup['telp'] }}</span>
-                                <span class="block text-xs text-slate-400">{{ $sup['email'] }}</span>
+                                <span class="block">{{ $sup->telp ?? '-' }}</span>
+                                <span class="block text-xs text-slate-400">{{ $sup->email ?? '-' }}</span>
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                                <button type="button" data-modal-open="modal-penyedia" class="text-xs font-medium text-brand-600 hover:underline">Ubah</button>
+                                <button type="button"
+                                        data-modal-edit="{{ json_encode(['modalId' => 'modal-penyedia', 'formId' => 'form-penyedia', 'action' => route('master.suppliers.update', $sup), 'fields' => ['kode' => $sup->kode, 'kontak' => $sup->kontak, 'nama' => $sup->nama, 'telp' => $sup->telp, 'email' => $sup->email, 'alamat' => $sup->alamat, 'ket' => $sup->ket]]) }}"
+                                        class="text-xs font-medium text-brand-600 hover:underline">Ubah</button>
                             </td>
                         </tr>
                     @endforeach
@@ -55,26 +59,28 @@
                 </tbody>
             </table>
         </div>
-        <x-pagination :perPage="20" :from="1" :to="count($suppliers)" :total="count($suppliers)" />
+        <x-pagination :perPage="20" :from="1" :to="min(20, $suppliers->count())" :total="$suppliers->count()" />
     </div>
 </div>
 
 <x-modal id="modal-penyedia" title="Formulir Data Penyedia" maxWidth="max-w-xl">
-    <form class="space-y-4">
+    <form id="form-penyedia" method="POST" action="{{ route('master.suppliers.store') }}" class="space-y-4">
+        @csrf
+        <input type="hidden" name="_method" value="POST">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div><label class="block text-xs font-medium text-slate-700">Kode Penyedia *</label><input type="text" placeholder="SUP-004" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
-            <div><label class="block text-xs font-medium text-slate-700">Nama Kontak</label><input type="text" placeholder="Nama PIC penyedia" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-medium text-slate-700">Kode Penyedia *</label><input name="kode" type="text" required placeholder="SUP-002" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-medium text-slate-700">Nama Kontak</label><input name="kontak" type="text" placeholder="Nama PIC penyedia" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         </div>
-        <div><label class="block text-xs font-medium text-slate-700">Nama Penyedia *</label><input type="text" placeholder="PT / CV Penyedia" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+        <div><label class="block text-xs font-medium text-slate-700">Nama Penyedia *</label><input name="nama" type="text" required placeholder="PT / CV Penyedia" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div><label class="block text-xs font-medium text-slate-700">Nomor Telepon</label><input type="text" placeholder="024-xxxxxxx" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
-            <div><label class="block text-xs font-medium text-slate-700">Email</label><input type="email" placeholder="email@penyedia.id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-medium text-slate-700">Nomor Telepon</label><input name="telp" type="text" placeholder="024-xxxxxxx" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-medium text-slate-700">Email</label><input name="email" type="email" placeholder="email@penyedia.id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         </div>
-        <div><label class="block text-xs font-medium text-slate-700">Alamat</label><textarea rows="2" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea></div>
-        <div><label class="block text-xs font-medium text-slate-700">Keterangan</label><input type="text" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+        <div><label class="block text-xs font-medium text-slate-700">Alamat</label><textarea name="alamat" rows="2" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea></div>
+        <div><label class="block text-xs font-medium text-slate-700">Keterangan</label><input name="ket" type="text" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         <div class="flex justify-end gap-2 pt-2">
             <button type="button" data-modal-close="modal-penyedia" class="btn btn-secondary">Batal</button>
-            <button type="button" data-demo-action="Data penyedia berhasil disimpan (simulasi UI)." data-close-modal="modal-penyedia" class="btn btn-primary">Simpan</button>
+            <button type="submit" class="btn btn-primary">Simpan</button>
         </div>
     </form>
 </x-modal>

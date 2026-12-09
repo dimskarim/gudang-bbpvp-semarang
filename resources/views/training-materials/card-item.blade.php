@@ -1,30 +1,29 @@
 @extends('layouts.app')
 
-@section('title', 'Pemakaian Bahan per Barang ' . $code)
+@section('title', 'Pemakaian Bahan per Barang ' . $item->kode)
 @section('page-title', 'Rencana Bahan / Pemakaian Barang')
 
 @section('content')
 <div class="space-y-6">
-    <x-page-header title="Pemakaian Bahan per Barang - {{ $code }}" description="Sisa stok gudang saat ini serta daftar kegiatan pelatihan yang menggunakan barang ini.">
+    <x-page-header title="Pemakaian Bahan per Barang - {{ $item->kode }}" description="Sisa stok gudang saat ini serta daftar kegiatan pelatihan yang menggunakan barang ini.">
         <x-slot:actions>
             <a href="{{ route('training-materials.index') }}" class="btn btn-secondary print:hidden">
                 <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
                 <span>Kembali</span>
             </a>
-            <a href="{{ route('stocks.card', ['code' => $code]) }}" class="btn btn-secondary print:hidden">Riwayat Stok</a>
+            <a href="{{ route('stocks.card', ['code' => $item->kode]) }}" class="btn btn-secondary print:hidden">Riwayat Stok</a>
             <button type="button" data-print-page class="btn btn-primary print:hidden">Cetak</button>
         </x-slot:actions>
     </x-page-header>
 
     <!-- 1 Card Terpadu -->
     <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
-        @php $curItem = collect($items)->firstWhere('kode', $code) ?? ($items[0] ?? ['kode' => 'BRG-ATK-001', 'nama' => 'Remover stapler', 'spek' => 'SDI', 'kat' => 'Alat Tulis Kantor (ATK)', 'satuan' => 'pcs', 'jumlah' => 3]); @endphp
         <div class="p-6">
             <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                <div><dt class="text-xs text-slate-500">Kode Barang</dt><dd class="font-semibold tabular-nums text-slate-900">{{ $curItem['kode'] }}</dd></div>
-                <div><dt class="text-xs text-slate-500">Nama Barang</dt><dd class="font-medium text-slate-900">{{ $curItem['nama'] }} ({{ $curItem['spek'] }})</dd></div>
-                <div><dt class="text-xs text-slate-500">Kategori / Satuan</dt><dd>{{ $curItem['kat'] }} / {{ $curItem['satuan'] }}</dd></div>
-                <div><dt class="text-xs text-slate-500">Stok Gudang Saat Ini</dt><dd class="font-semibold tabular-nums text-slate-700">0 {{ $curItem['satuan'] }}</dd></div>
+                <div><dt class="text-xs text-slate-500">Kode Barang</dt><dd class="font-semibold tabular-nums text-slate-900">{{ $item->kode }}</dd></div>
+                <div><dt class="text-xs text-slate-500">Nama Barang</dt><dd class="font-medium text-slate-900">{{ $item->nama }} ({{ $item->spek }})</dd></div>
+                <div><dt class="text-xs text-slate-500">Kategori / Satuan</dt><dd>{{ $item->category?->nama }} / {{ $item->unit?->simbol }}</dd></div>
+                <div><dt class="text-xs text-slate-500">Stok Gudang Saat Ini</dt><dd class="font-semibold tabular-nums text-slate-700">{{ $stockQty }} {{ $item->unit?->simbol }}</dd></div>
             </dl>
         </div>
 
@@ -44,16 +43,20 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        <tr>
-                            <td class="px-6 py-3.5 tabular-nums text-slate-500">1</td>
-                            <td class="px-6 py-3.5">
-                                <a href="{{ route('training-materials.card-activity', ['code' => 'KEG-LSP-2026']) }}" class="font-medium text-brand-600 hover:underline">Pengadaan ATK LSP</a>
-                                <p class="text-xs text-slate-400">Pengambilan: 24 Feb 2026</p>
-                            </td>
-                            <td class="px-6 py-3.5 tabular-nums">{{ $curItem['jumlah'] }} {{ $curItem['satuan'] }}</td>
-                            <td class="px-6 py-3.5 tabular-nums font-medium text-emerald-700">{{ $curItem['jumlah'] }} {{ $curItem['satuan'] }}</td>
-                            <td class="px-6 py-3.5 tabular-nums font-semibold text-emerald-700">0 {{ $curItem['satuan'] }}</td>
-                        </tr>
+                        @forelse($usages as $u)
+                            <tr>
+                                <td class="px-6 py-3.5 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
+                                <td class="px-6 py-3.5">
+                                    <a href="{{ route('training-materials.card-activity', ['code' => $u->activity->kode]) }}" class="font-medium text-brand-600 hover:underline">{{ $u->activity->nama }}</a>
+                                    <p class="text-xs text-slate-400">Kejuruan: {{ $u->activity->kejuruan }}</p>
+                                </td>
+                                <td class="px-6 py-3.5 tabular-nums">{{ $u->planned_qty }} {{ $item->unit?->simbol }}</td>
+                                <td class="px-6 py-3.5 tabular-nums font-medium text-emerald-700">{{ $u->used_qty }} {{ $item->unit?->simbol }}</td>
+                                <td class="px-6 py-3.5 tabular-nums font-semibold text-slate-700">{{ max(0, $u->planned_qty - $u->used_qty) }} {{ $item->unit?->simbol }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="px-6 py-6 text-center text-slate-400">Barang ini belum terdaftar pada kegiatan pelatihan manapun.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

@@ -6,7 +6,7 @@
 @php
     $activeRole = $activeRole ?? 'super_admin';
     $periode = $periode ?? 'bulan_ini';
-    $isPanitia = $activeRole === 'panitia';
+    $isPanitia = in_array($activeRole, ['pegawai', 'panitia'], true);
 @endphp
 
 @section('content')
@@ -69,45 +69,45 @@
         <div class="grid grid-cols-1 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
             <a href="{{ route('stocks.index') }}" class="block p-5 transition hover:bg-slate-50/70">
                 <p class="text-xs font-medium text-slate-500">Total Daftar Bahan</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ $excelSp['total_qty'] ?? 108 }}</p>
-                <p class="mt-1 text-xs text-slate-400">Dari {{ $excelSp['total_items'] ?? 34 }} jenis barang ATK</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ $stats['total_in_qty'] }}</p>
+                <p class="mt-1 text-xs text-slate-400">Dari {{ $stats['total_items'] }} jenis barang (Stok sisa: {{ $stats['total_stock_qty'] }})</p>
             </a>
             <a href="{{ route('receipts.index') }}" class="block p-5 transition hover:bg-slate-50/70">
                 <p class="text-xs font-medium text-slate-500">Barang Masuk</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">1</p>
-                <p class="mt-1 text-xs text-slate-400">CV. Setia - Pengadaan ATK LSP</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ $stats['receipts_count'] }}</p>
+                <p class="mt-1 text-xs text-slate-400">Transaksi penerimaan diposting</p>
             </a>
             <a href="{{ route('requests.index') }}" class="block p-5 transition hover:bg-slate-50/70">
                 <p class="text-xs font-medium text-slate-500">Permintaan &amp; Penyerahan</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">1 <span class="text-sm font-normal text-slate-400">/ 1</span></p>
-                <p class="mt-1 text-xs text-slate-400">LSP, 24 Feb 2026</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ $stats['requests_count'] }} <span class="text-sm font-normal text-slate-400">/ {{ $stats['issues_count'] }}</span></p>
+                <p class="mt-1 text-xs text-slate-400">Total permintaan / pengambilan</p>
             </a>
             <a href="{{ route('documents.index') }}" class="block p-5 transition hover:bg-slate-50/70">
                 <p class="text-xs font-medium text-slate-500">Pegawai &amp; Berkas</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">173 <span class="text-sm font-normal text-slate-400">pegawai</span></p>
-                <p class="mt-1 text-xs text-brand-600">4 / 8 berkas tersedia</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ $stats['employees_count'] }} <span class="text-sm font-normal text-slate-400">pegawai</span></p>
+                <p class="mt-1 text-xs text-brand-600">{{ $stats['docs_ready'] }} / {{ $stats['docs_total'] }} berkas tersedia</p>
             </a>
         </div>
     @else
         <div class="grid grid-cols-1 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
             <a href="{{ route('requests.index') }}" class="block p-5 transition hover:bg-slate-50/70">
                 <p class="text-xs font-medium text-slate-500">Permintaan Saya</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">1</p>
-                <p class="mt-1 text-xs text-slate-400">Pengadaan ATK LSP</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ $myRequests->count() }}</p>
+                <p class="mt-1 text-xs text-slate-400">Riwayat pengajuan saya</p>
             </a>
             <a href="{{ route('requests.index') }}" class="block p-5 transition hover:bg-slate-50/70">
                 <p class="text-xs font-medium text-slate-500">Menunggu Diproses</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">1</p>
-                <p class="mt-1 text-xs text-slate-400">Usulan Bahasa Jepang</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ $myRequests->whereIn('status', ['diajukan', 'diproses', 'sebagian'])->count() }}</p>
+                <p class="mt-1 text-xs text-slate-400">Permintaan aktif</p>
             </a>
             <a href="{{ route('requests.index') }}" class="block p-5 transition hover:bg-slate-50/70">
-                <p class="text-xs font-medium text-slate-500">Sudah Diambil</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">34</p>
-                <p class="mt-1 text-xs text-slate-400">Item ATK (108 unit)</p>
+                <p class="text-xs font-medium text-slate-500">Selesai Diambil</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ $myRequests->where('status', 'selesai')->count() }}</p>
+                <p class="mt-1 text-xs text-slate-400">Permintaan terpenuhi</p>
             </a>
             <a href="{{ route('training-materials.index') }}" class="block p-5 transition hover:bg-slate-50/70">
                 <p class="text-xs font-medium text-slate-500">Kegiatan Aktif</p>
-                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">11</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ $activities->count() }}</p>
                 <p class="mt-1 text-xs text-slate-400">Kejuruan &amp; LSP</p>
             </a>
         </div>
@@ -136,26 +136,20 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @if($isPanitia)
-                            @foreach([
-                                ['no' => 'REQ-2026-0038', 'jenis' => 'Pengadaan LSP', 'ket' => 'Pengadaan ATK LSP - 34 item (108 unit) diterima LSP', 'status' => 'selesai'],
-                                ['no' => 'REQ-2026-0037', 'jenis' => 'Pelatihan', 'ket' => 'Program Pelatihan Bahasa Jepang (usulan kebutuhan bahan)', 'status' => 'diajukan'],
-                            ] as $row)
+                            @forelse($myRequests as $row)
                                 <tr class="hover:bg-slate-50/60">
                                     <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
-                                    <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $row['jenis'] }}</td>
+                                    <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $row->bagian }}</td>
                                     <td class="px-5 py-3.5">
-                                        <a href="{{ route('requests.show', ['code' => $row['no']]) }}" class="font-medium text-slate-800 hover:text-brand-600">{{ $row['ket'] }}</a>
+                                        <a href="{{ route('requests.show', ['code' => $row->code]) }}" class="font-medium text-slate-800 hover:text-brand-600">{{ $row->keperluan }}</a>
                                     </td>
-                                    <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$row['status']" /></td>
+                                    <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$row->status" /></td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr><td colspan="4" class="px-5 py-6 text-center text-slate-400">Belum ada permintaan barang.</td></tr>
+                            @endforelse
                         @else
-                            @foreach([
-                                ['jenis' => 'Pengambilan', 'ket' => 'Pengadaan ATK LSP diserahkan ke Nur Tri Anggraini, S.Pd.', 'status' => 'diposting', 'url' => route('issues.show', ['code' => 'ISS-2026-0031'])],
-                                ['jenis' => 'Permintaan', 'ket' => 'Pengadaan ATK LSP (34 item, Bagian LSP)', 'status' => 'selesai', 'url' => route('requests.show', ['code' => 'REQ-2026-0038'])],
-                                ['jenis' => 'Barang Masuk', 'ket' => 'CV. Setia - Pengadaan ATK LSP (34 item, 108 unit)', 'status' => 'diposting', 'url' => route('receipts.show', ['code' => 'RCV-2026-0024'])],
-                                ['jenis' => 'Rencana Bahan', 'ket' => 'Program Pelatihan Bahasa Jepang (Usulan Form 1)', 'status' => 'rencana', 'url' => route('training-materials.index')],
-                            ] as $row)
+                            @forelse($recentTransactions as $row)
                                 <tr class="hover:bg-slate-50/60">
                                     <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
                                     <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $row['jenis'] }}</td>
@@ -164,7 +158,9 @@
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$row['status']" /></td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr><td colspan="4" class="px-5 py-6 text-center text-slate-400">Belum ada aktivitas transaksi.</td></tr>
+                            @endforelse
                         @endif
                     </tbody>
                 </table>
@@ -185,53 +181,44 @@
 
                 <!-- Tab 1: Permintaan -->
                 <div id="dash-panel-permintaan" class="dash-tab-panel divide-y divide-slate-100">
-                    @foreach([
-                        ['no' => 'REQ-2026-0038', 'judul' => 'Pengadaan ATK LSP', 'ket' => '34/34 item dipenuhi (Nur Tri Anggraini, S.Pd.)', 'status' => 'selesai', 'cta' => 'Detail'],
-                        ['no' => 'REQ-2026-0037', 'judul' => 'Program Pelatihan Bahasa Jepang', 'ket' => 'Kejuruan Bahasa (menunggu permintaan)', 'status' => 'diajukan', 'cta' => 'Proses'],
-                    ] as $req)
+                    @foreach($pendingRequests as $req)
                         <div class="flex items-center justify-between gap-3 px-5 py-3.5">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2">
-                                    <span class="truncate text-sm font-medium text-slate-900">{{ $req['judul'] }}</span>
-                                    <x-status-badge :status="$req['status']" />
+                                    <span class="truncate text-sm font-medium text-slate-900">{{ $req->activity?->nama ?? $req->keperluan }}</span>
+                                    <x-status-badge :status="$req->status" />
                                 </div>
-                                <p class="mt-0.5 truncate text-xs text-slate-500">{{ $req['ket'] }}</p>
+                                <p class="mt-0.5 truncate text-xs text-slate-500">{{ $req->bagian }} - {{ $req->requester_name }}</p>
                             </div>
-                            <a href="{{ route('requests.show', ['code' => $req['no']]) }}" class="shrink-0 text-xs font-medium text-brand-600 hover:underline">{{ $req['cta'] }}</a>
+                            <a href="{{ route('requests.show', ['code' => $req->code]) }}" class="shrink-0 text-xs font-medium text-brand-600 hover:underline">{{ $req->status === 'selesai' ? 'Detail' : 'Proses' }}</a>
                         </div>
                     @endforeach
                 </div>
 
                 <!-- Tab 2: Dokumen -->
                 <div id="dash-panel-dokumen" class="dash-tab-panel hidden divide-y divide-slate-100">
-                    @foreach([
-                        ['judul' => 'Surat Pesanan & Faktur Pengiriman', 'ket' => 'Pengadaan ATK LSP - CV. Setia (Belum tersedia)'],
-                        ['judul' => 'Permohonan Pengambilan (Bagian/Kejuruan)', 'ket' => 'Pengadaan ATK LSP - Bagian LSP (Belum tersedia)'],
-                        ['judul' => 'BAHP Gudang', 'ket' => 'Pengadaan ATK LSP (Belum diunggah)'],
-                    ] as $doc)
+                    @forelse($missingDocs as $doc)
                         <div class="flex items-center justify-between gap-3 px-5 py-3.5">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-slate-900">{{ $doc['judul'] }}</p>
-                                <p class="mt-0.5 truncate text-xs text-amber-600">{{ $doc['ket'] }}</p>
+                                <p class="truncate text-sm font-medium text-slate-900">{{ $doc->doc_type }}</p>
+                                <p class="mt-0.5 truncate text-xs text-amber-600">{{ $doc->title }} (Belum tersedia)</p>
                             </div>
                             <a href="{{ route('documents.index') }}" class="shrink-0 text-xs font-medium text-brand-600 hover:underline">Upload</a>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="px-5 py-6 text-center text-xs text-slate-400">Semua berkas wajib tersedia.</div>
+                    @endforelse
                 </div>
 
                 <!-- Tab 3: Pelatihan -->
                 <div id="dash-panel-pelatihan" class="dash-tab-panel hidden divide-y divide-slate-100">
-                    @foreach([
-                        ['nama' => 'Pengadaan ATK LSP', 'ket' => 'LSP, 34 item terpenuhi'],
-                        ['nama' => 'Program Pelatihan Bahasa Jepang', 'ket' => 'BAHASA, Rosa Galuh Kristanti, S.Pd.'],
-                        ['nama' => 'Kegiatan Kejuruan Las', 'ket' => 'LAS, Dwi Nugroho Susanto, S.T.'],
-                    ] as $act)
+                    @foreach($activities as $act)
                         <div class="flex items-center justify-between gap-3 px-5 py-3.5">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-slate-900">{{ $act['nama'] }}</p>
-                                <p class="mt-0.5 truncate text-xs text-slate-500">{{ $act['ket'] }}</p>
+                                <p class="truncate text-sm font-medium text-slate-900">{{ $act->nama }}</p>
+                                <p class="mt-0.5 truncate text-xs text-slate-500">{{ $act->kejuruan }}, {{ $act->pj }}</p>
                             </div>
-                            <a href="{{ route('training-materials.index') }}" class="shrink-0 text-xs font-medium text-brand-600 hover:underline">Detail</a>
+                            <a href="{{ route('training-materials.index', ['activity' => $act->kode]) }}" class="shrink-0 text-xs font-medium text-brand-600 hover:underline">Detail</a>
                         </div>
                     @endforeach
                 </div>
@@ -241,13 +228,10 @@
                     <a href="{{ route('training-materials.index') }}" class="text-xs font-medium text-brand-600 hover:underline">Detail</a>
                 </div>
                 <div class="divide-y divide-slate-100">
-                    @foreach([
-                        ['nama' => 'Pengadaan ATK LSP', 'ket' => '34/34 item telah diambil (24 Feb 2026)'],
-                        ['nama' => 'Program Pelatihan Bahasa Jepang', 'ket' => 'Perencanaan Form 1'],
-                    ] as $act)
+                    @foreach($activities->take(3) as $act)
                         <div class="px-5 py-4">
-                            <p class="text-sm font-medium text-slate-900">{{ $act['nama'] }}</p>
-                            <p class="mt-0.5 text-xs text-slate-500">{{ $act['ket'] }}</p>
+                            <p class="text-sm font-medium text-slate-900">{{ $act->nama }}</p>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ $act->kejuruan }} - {{ $act->tgl }}</p>
                         </div>
                     @endforeach
                 </div>

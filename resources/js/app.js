@@ -61,12 +61,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const positionMenu = (button, menu) => {
         const rect = button.getBoundingClientRect();
-        const menuHeight = Math.min(menu.scrollHeight, 240);
+        const menuHeight = Math.min(menu.scrollHeight, 240, window.innerHeight - 24);
         const spaceBelow = window.innerHeight - rect.bottom;
         const openUpward = spaceBelow < menuHeight + 12 && rect.top > menuHeight + 12;
 
         menu.style.minWidth = `${Math.max(rect.width, 160)}px`;
-        menu.style.maxWidth = `${Math.min(window.innerWidth - 24, 380)}px`;
+        menu.style.maxWidth = `${Math.max(rect.width, Math.min(window.innerWidth - 24, 480))}px`;
 
         const menuWidth = menu.offsetWidth || Math.max(rect.width, 160);
         let left = rect.left;
@@ -90,10 +90,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const isCompact = select.classList.contains('text-xs');
 
         const wrapper = document.createElement('div');
-        wrapper.className = `custom-select-wrapper relative ${isFullWidth ? 'w-full' : 'inline-block'}`;
+        wrapper.className = `custom-select-wrapper relative max-w-full ${isFullWidth ? 'w-full min-w-0' : 'inline-block'}`;
 
         // Preserve margin top utilities like mt-1 / mt-1.5
-        ['mt-1', 'mt-1.5', 'mt-2'].forEach((cls) => {
+        ['mt-1', 'mt-1.5', 'mt-2', 'flex-1'].forEach((cls) => {
             if (select.classList.contains(cls)) {
                 wrapper.classList.add(cls);
             }
@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
         button.setAttribute('aria-haspopup', 'listbox');
         button.setAttribute('aria-expanded', 'false');
         button.className = [
-            'custom-select-btn flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white text-left transition-colors hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15',
+            'custom-select-btn flex min-w-0 max-w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white text-left transition-colors hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15',
             isFullWidth ? 'w-full' : '',
             isCompact ? 'px-3 py-1.5 text-xs font-medium text-slate-700' : 'px-3 py-2 text-sm text-slate-700',
         ].join(' ');
@@ -151,8 +151,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const menu = document.createElement('div');
             menu.setAttribute('role', 'listbox');
-            menu.className = 'fixed z-[100] max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg';
+            menu.className = 'fixed z-[100] max-h-60 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-1 shadow-lg';
 
+            let selectedItem = null;
             Array.from(select.options).forEach((opt, idx) => {
                 const isSelected = idx === select.selectedIndex;
                 const item = document.createElement('button');
@@ -164,6 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     isCompact ? 'text-xs' : 'text-sm',
                     isSelected ? 'bg-brand-50 font-medium text-brand-700' : 'text-slate-700 hover:bg-slate-50',
                 ].join(' ');
+                if (isSelected) selectedItem = item;
 
                 const text = document.createElement('span');
                 text.className = 'truncate';
@@ -201,12 +203,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
             document.body.appendChild(menu);
             positionMenu(button, menu);
+            selectedItem?.scrollIntoView({ block: 'nearest' });
             button.setAttribute('aria-expanded', 'true');
             chevron.classList.add('rotate-180');
             activeSelectState = { select, button, chevron, menu };
         });
 
-        select.addEventListener('change', syncLabel);
+        select.addEventListener('change', () => {
+            syncLabel();
+            const navBase = select.getAttribute('data-navigate-base');
+            const navParam = select.getAttribute('data-navigate-param');
+            if (navBase && navParam) {
+                const selectedOpt = select.options[select.selectedIndex];
+                const navValue = selectedOpt?.getAttribute('data-navigate-value') || select.value;
+                window.location = `${navBase}?${encodeURIComponent(navParam)}=${encodeURIComponent(navValue)}`;
+            }
+        });
     };
 
     window.enhanceSelects = (root = document) => {
@@ -225,7 +237,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addEventListener('resize', closeAllSelectMenus);
-    window.addEventListener('scroll', closeAllSelectMenus, true);
+    window.addEventListener(
+        'scroll',
+        (e) => {
+            if (!activeSelectState) return;
+            if (e.target === activeSelectState.menu || activeSelectState.menu.contains(e.target)) {
+                return;
+            }
+            const rect = activeSelectState.button.getBoundingClientRect();
+            if (rect.bottom < 0 || rect.top > window.innerHeight) {
+                closeAllSelectMenus();
+                return;
+            }
+            positionMenu(activeSelectState.button, activeSelectState.menu);
+        },
+        true
+    );
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -265,6 +292,50 @@ document.addEventListener('DOMContentLoaded', () => {
         trigger.addEventListener('click', (e) => {
             e.preventDefault();
             openModal(trigger.getAttribute('data-modal-open'));
+        });
+    });
+
+    // Reusable CRUD modal create/edit population
+    document.querySelectorAll('[data-modal-create]').forEach((trigger) => {
+        trigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            const cfg = JSON.parse(trigger.getAttribute('data-modal-create') || '{}');
+            const form = cfg.formId ? document.getElementById(cfg.formId) : null;
+            if (form) {
+                form.action = cfg.action || form.action;
+                const methodInput = form.querySelector('input[name="_method"]');
+                if (methodInput) methodInput.value = 'POST';
+                form.reset();
+                form.querySelectorAll('select').forEach((sel) => sel.dispatchEvent(new Event('change')));
+            }
+            if (cfg.modalId) openModal(cfg.modalId);
+        });
+    });
+
+    document.querySelectorAll('[data-modal-edit]').forEach((trigger) => {
+        trigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            const cfg = JSON.parse(trigger.getAttribute('data-modal-edit') || '{}');
+            const form = cfg.formId ? document.getElementById(cfg.formId) : null;
+            if (form) {
+                if (cfg.action) form.action = cfg.action;
+                let methodInput = form.querySelector('input[name="_method"]');
+                if (!methodInput) {
+                    methodInput = document.createElement('input');
+                    methodInput.type = 'hidden';
+                    methodInput.name = '_method';
+                    form.appendChild(methodInput);
+                }
+                methodInput.value = cfg.method || 'PUT';
+                Object.entries(cfg.fields || {}).forEach(([key, val]) => {
+                    const el = form.elements.namedItem(key);
+                    if (el) {
+                        el.value = val ?? '';
+                        if (el.tagName === 'SELECT') el.dispatchEvent(new Event('change'));
+                    }
+                });
+            }
+            if (cfg.modalId) openModal(cfg.modalId);
         });
     });
 
@@ -358,22 +429,16 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.type = 'button';
             btn.disabled = disabled;
 
-            if (icon === 'prev') {
-                btn.appendChild(createChevron('prev'));
-                const span = document.createElement('span');
-                span.textContent = label;
-                btn.appendChild(span);
-            } else if (icon === 'next') {
-                const span = document.createElement('span');
-                span.textContent = label;
-                btn.appendChild(span);
-                btn.appendChild(createChevron('next'));
+            if (icon === 'prev' || icon === 'next') {
+                btn.appendChild(createChevron(icon));
+                btn.setAttribute('aria-label', label);
+                btn.title = label;
             } else {
                 btn.textContent = label;
             }
 
             const sizeClass = icon
-                ? 'inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium transition-all duration-150'
+                ? 'inline-flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-150'
                 : 'inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg px-2.5 text-xs font-semibold tabular-nums transition-all duration-150';
 
             if (active) {
@@ -522,6 +587,18 @@ document.addEventListener('DOMContentLoaded', () => {
             ? document.getElementById(targetId)
             : paginationEl.closest('.rounded-xl, .bg-white')?.querySelector('tbody');
         getTableManager(tbody);
+    });
+
+    // Horizontal scroll helper on wide report tables (Shift + Wheel)
+    document.querySelectorAll('.table-scroll-x').forEach((container) => {
+        container.addEventListener('wheel', (e) => {
+            if (!e.shiftKey || container.scrollWidth <= container.clientWidth) return;
+            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            if (delta !== 0) {
+                e.preventDefault();
+                container.scrollLeft += delta;
+            }
+        }, { passive: false });
     });
 
     // Print trigger

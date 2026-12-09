@@ -1,11 +1,10 @@
 @php
-$activeRole = $activeRole ?? 'super_admin';
-$roleProfiles = [
-'super_admin' => ['name' => 'Arne Saputra, S.T., M.M.', 'label' => 'Kabag Umum / Super Admin', 'initials' => 'AS'],
-'admin_gudang' => ['name' => 'Jumadi', 'label' => 'Tim Pendukung PPK / Gudang', 'initials' => 'JM'],
-'panitia' => ['name' => 'Nur Tri Anggraini, S.Pd.', 'label' => 'Kajur / Instruktur', 'initials' => 'NT'],
+$activeRole = $activeRole ?? ($authUser?->role ?? 'admin_gudang');
+$currentProfile = [
+    'name' => $authUser?->name ?? 'Jumadi',
+    'label' => $authUser?->roleLabel() ?? 'Admin Gudang',
+    'initials' => $authUser?->initials() ?? 'JM',
 ];
-$currentProfile = $roleProfiles[$activeRole] ?? $roleProfiles['super_admin'];
 @endphp
 
 <header class="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between border-b border-blue-100 bg-white/95 px-4 shadow-sm shadow-brand-900/[0.03] backdrop-blur sm:px-6 lg:px-8 print:hidden">
@@ -60,10 +59,13 @@ $currentProfile = $roleProfiles[$activeRole] ?? $roleProfiles['super_admin'];
                     class="block rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900">
                     Ubah Password
                 </a>
-                <a href="{{ route('login') }}"
-                    class="block rounded-lg px-3 py-2 text-sm text-rose-600 hover:bg-rose-50">
-                    Keluar
-                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit"
+                        class="block w-full rounded-lg px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50">
+                        Keluar
+                    </button>
+                </form>
             </div>
         </div>
     </div>

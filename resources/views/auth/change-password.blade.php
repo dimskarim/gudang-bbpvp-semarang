@@ -8,22 +8,23 @@
     <x-page-header title="Ubah Password" description="Perbarui kata sandi akun Anda secara berkala." />
 
     <div class="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <form class="space-y-4">
+        <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
+            @csrf
             <div>
                 <label class="block text-xs font-medium text-slate-700">Password Saat Ini *</label>
-                <input type="password" placeholder="Masukkan password lama" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                <input type="password" name="current_password" required placeholder="Masukkan password lama" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none">
             </div>
             <div>
                 <label class="block text-xs font-medium text-slate-700">Password Baru *</label>
-                <input type="password" placeholder="Minimal 8 karakter" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none">
             </div>
             <div>
                 <label class="block text-xs font-medium text-slate-700">Konfirmasi Password Baru *</label>
-                <input type="password" placeholder="Ulangi password baru" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                <input type="password" name="password_confirmation" required minlength="6" placeholder="Ulangi password baru" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none">
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <a href="{{ route('dashboard') }}" class="btn btn-secondary">Batal</a>
-                <button type="button" data-demo-action="Password Anda berhasil diperbarui (simulasi UI)." class="btn btn-primary">Simpan Password</button>
+                <button type="submit" class="btn btn-primary">Simpan Password</button>
             </div>
         </form>
     </div>

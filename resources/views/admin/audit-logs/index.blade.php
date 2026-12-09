@@ -7,7 +7,6 @@
 <div class="space-y-6">
     <x-page-header title="Catatan Aktivitas (Audit Trail)" description="Riwayat otomatis aktivitas penting: login, perubahan data, posting transaksi, dan unggah dokumen." />
 
-    <!-- 1 Card Terpadu: Filter + Tabel -->
     <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
         <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between" data-filter-container="audit-table-body">
             <input id="filter-audit-search" data-filter-search type="text" placeholder="Cari pengguna atau transaksi..."
@@ -19,6 +18,7 @@
                     <option value="Autentikasi">Login / Autentikasi</option>
                     <option value="Permintaan Barang">Permintaan Barang</option>
                     <option value="Pengambilan Barang">Pengambilan Barang</option>
+                    <option value="Barang Masuk">Barang Masuk</option>
                     <option value="Dokumen Administrasi">Dokumen Administrasi</option>
                 </select>
                 <select id="filter-audit-aksi" data-filter-select class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
@@ -26,7 +26,7 @@
                     <option value="Login">Login</option>
                     <option value="Posting">Posting Transaksi</option>
                     <option value="Upload">Upload Dokumen</option>
-                    <option value="Perubahan Status">Perubahan Status</option>
+                    <option value="Perubahan">Perubahan</option>
                 </select>
             </div>
         </div>
@@ -44,26 +44,22 @@
                     </tr>
                 </thead>
                 <tbody id="audit-table-body" class="divide-y divide-slate-100">
-                    @foreach([
-                        ['waktu' => '07 Des 2026 10:02:14', 'user' => 'Jumadi', 'modul' => 'Pengambilan Barang', 'aksi' => 'Posting Transaksi', 'ref' => 'Penyerahan ATK LSP kepada Nur Tri Anggraini, S.Pd.'],
-                        ['waktu' => '07 Des 2026 09:15:40', 'user' => 'Jumadi', 'modul' => 'Dokumen Administrasi', 'aksi' => 'Upload Dokumen', 'ref' => 'Faktur Pengiriman - CV. Setia'],
-                        ['waktu' => '07 Des 2026 08:48:05', 'user' => 'Dwi Nugroho Susanto, S.T.', 'modul' => 'Permintaan Barang', 'aksi' => 'Perubahan Status', 'ref' => 'Permintaan Las SMAW 3G (Draft ke Diajukan)'],
-                        ['waktu' => '07 Des 2026 08:05:11', 'user' => 'Arne Saputra, S.T., M.M.', 'modul' => 'Autentikasi', 'aksi' => 'Login', 'ref' => 'Masuk ke sistem (IP 192.168.1.24)'],
-                        ['waktu' => '06 Des 2026 15:20:09', 'user' => 'Debi Hartanti, S.Pd.', 'modul' => 'Kegiatan & Bahan', 'aksi' => 'Posting Laporan Sisa', 'ref' => 'Catat sisa bahan (Form 4) kegiatan Pengadaan ATK LSP'],
-                        ['waktu' => '13 Feb 2026 09:30:11', 'user' => 'Wisnu Joko Widodo', 'modul' => 'Barang Masuk', 'aksi' => 'Posting Transaksi', 'ref' => 'Barang masuk dari CV. Setia (Pengadaan ATK LSP)'],
-                        ['waktu' => '05 Des 2026 14:05:00', 'user' => 'Wahid Sholihul Amal, S.H.I.', 'modul' => 'Permintaan Barang', 'aksi' => 'Persetujuan', 'ref' => 'Mengetahui permintaan Instalasi Listrik Bangunan'],
-                    ] as $log)
+                    @foreach($logs as $log)
                         <tr data-filter-row class="hover:bg-slate-50/60">
                             <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-700">{{ $loop->iteration }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-500">{{ $log['waktu'] }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5 font-medium text-slate-900">{{ $log['user'] }}</td>
+                            <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-500">{{ optional($log->created_at)->format('d M Y H:i:s') }}</td>
+                            <td class="whitespace-nowrap px-5 py-3.5 font-medium text-slate-900">{{ $log->user_name }}</td>
                             <td class="whitespace-nowrap px-5 py-3.5">
-                                <p class="text-slate-800">{{ $log['aksi'] }}</p>
-                                <p class="text-xs text-slate-400">{{ $log['modul'] }}</p>
+                                <p class="text-slate-800">{{ $log->action }}</p>
+                                <p class="text-xs text-slate-400">{{ $log->module }}</p>
                             </td>
-                            <td class="px-5 py-3.5 text-slate-600">{{ $log['ref'] }}</td>
+                            <td class="px-5 py-3.5 text-slate-600">{{ $log->description }}</td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                                <button type="button" data-modal-open="modal-audit-detail" class="text-xs font-medium text-brand-600 hover:underline">Lihat Perubahan</button>
+                                <button type="button"
+                                        data-audit-before="{{ json_encode($log->before_data) }}"
+                                        data-audit-after="{{ json_encode($log->after_data) }}"
+                                        data-audit-desc="{{ $log->description }}"
+                                        class="audit-detail-btn text-xs font-medium text-brand-600 hover:underline">Lihat Perubahan</button>
                             </td>
                         </tr>
                     @endforeach
@@ -73,24 +69,21 @@
                 </tbody>
             </table>
         </div>
-        <x-pagination :perPage="20" :from="1" :to="7" :total="7" />
+        <x-pagination :perPage="20" :from="1" :to="min(20, $logs->count())" :total="$logs->count()" />
     </div>
 </div>
 
 <x-modal id="modal-audit-detail" title="Perbandingan Data Lama vs Data Baru" maxWidth="max-w-xl">
     <div class="space-y-4 text-xs">
+        <p id="audit-modal-desc" class="text-slate-600 font-medium"></p>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="rounded-lg border border-rose-200 bg-rose-50/50 p-3">
                 <p class="font-semibold text-rose-800 mb-1.5">Data Sebelumnya</p>
-                <pre class="overflow-x-auto font-sans text-xs text-rose-900">Status Permintaan: Diproses
-Jumlah Diambil: 0 rim
-Stok Kertas HVS: 6 rim</pre>
+                <pre id="audit-modal-before" class="overflow-x-auto font-sans text-xs text-rose-900">-</pre>
             </div>
             <div class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
                 <p class="font-semibold text-emerald-800 mb-1.5">Data Sesudahnya</p>
-                <pre class="overflow-x-auto font-sans text-xs text-emerald-900">Status Permintaan: Selesai
-Jumlah Diambil: 6 rim
-Stok Kertas HVS: 0 rim</pre>
+                <pre id="audit-modal-after" class="overflow-x-auto font-sans text-xs text-emerald-900">-</pre>
             </div>
         </div>
         <div class="flex justify-end">
@@ -99,3 +92,20 @@ Stok Kertas HVS: 0 rim</pre>
     </div>
 </x-modal>
 @endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('.audit-detail-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const modal = document.getElementById('modal-audit-detail');
+            const before = JSON.parse(btn.dataset.auditBefore || 'null');
+            const after = JSON.parse(btn.dataset.auditAfter || 'null');
+            document.getElementById('audit-modal-desc').textContent = btn.dataset.auditDesc || '';
+            document.getElementById('audit-modal-before').textContent = before ? JSON.stringify(before, null, 2) : 'Tidak ada snapshot sebelum.';
+            document.getElementById('audit-modal-after').textContent = after ? JSON.stringify(after, null, 2) : 'Tidak ada snapshot sesudah.';
+            modal?.classList.remove('hidden');
+            modal?.classList.add('flex');
+        });
+    });
+</script>
+@endpush

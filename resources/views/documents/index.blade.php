@@ -5,16 +5,42 @@
 
 @section('content')
 <div class="space-y-6">
-    <x-page-header title="Kelengkapan Berkas" description="Pantau 8 berkas wajib tiap pengadaan beserta foto dokumentasi penerimaan dan pengambilan.">
+    <x-page-header title="Kelengkapan Berkas (Ceklis 8 Berkas per SP)" description="Pantau kelengkapan 8 berkas wajib per Nomor Surat Pesanan (SP) dari penerimaan hingga pengambilan.">
         <x-slot:actions>
-            <button type="button" data-modal-open="modal-upload-dokumen" class="btn btn-primary">
+            <button type="button"
+                    data-modal-create="{{ json_encode(['modalId' => 'modal-upload-dokumen', 'formId' => 'form-upload-dokumen', 'action' => route('documents.upload'), 'fields' => ['nomor_sp' => $selectedSp]]) }}"
+                    class="btn btn-primary">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
                 <span>Upload Dokumen</span>
             </button>
         </x-slot:actions>
     </x-page-header>
 
-    <!-- 1 Card Terpadu: Filter + Tabel -->
+    @if($spSummaries->isNotEmpty())
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach($spSummaries as $spSum)
+                @php $isSelected = $selectedSp === $spSum['nomor_sp']; @endphp
+                <a href="{{ $isSelected ? route('documents.index') : route('documents.index', ['sp' => $spSum['nomor_sp']]) }}"
+                   class="block rounded-xl border p-4 transition {{ $isSelected ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500/20' : 'border-slate-200/80 bg-white hover:border-brand-300' }}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="truncate text-xs font-semibold tabular-nums text-brand-700">{{ $spSum['nomor_sp'] }}</p>
+                            <p class="mt-0.5 truncate text-sm font-semibold text-slate-900">{{ $spSum['pekerjaan'] }}</p>
+                            <p class="truncate text-xs text-slate-500">{{ $spSum['supplier'] }}</p>
+                        </div>
+                        <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums {{ $spSum['done'] === $spSum['total'] ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+                            {{ $spSum['done'] }}/{{ $spSum['total'] }}
+                        </span>
+                    </div>
+                    <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full rounded-full {{ $spSum['done'] === $spSum['total'] ? 'bg-emerald-500' : 'bg-brand-500' }}" style="width: {{ $spSum['percent'] }}%"></div>
+                    </div>
+                    <p class="mt-1.5 text-[11px] text-slate-400">{{ $isSelected ? 'Klik untuk tampilkan semua SP' : 'Klik untuk filter berkas SP ini' }}</p>
+                </a>
+            @endforeach
+        </div>
+    @endif
+
     <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
         <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between" data-filter-container="documents-table-body">
             <input id="filter-doc-search" data-filter-search type="text" placeholder="Cari transaksi atau nama dokumen..."
@@ -52,27 +78,27 @@
                     @foreach($documents as $d)
                         <tr data-filter-row class="hover:bg-slate-50/60">
                             <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-700">{{ $loop->iteration }}</td>
-                            <td class="px-5 py-3.5 font-medium text-slate-900">{{ $d['doc'] }}</td>
+                            <td class="px-5 py-3.5 font-medium text-slate-900">{{ $d->doc_type }}</td>
                             <td class="whitespace-nowrap px-5 py-3.5">
-                                <span class="block text-slate-700">{{ $d['judul'] }}</span>
-                                <span class="block text-xs text-slate-400">{{ $d['proses'] }}</span>
+                                <span class="block text-slate-700">{{ $d->title }}</span>
+                                <span class="block text-xs text-slate-400">{{ $d->nomor_sp ? 'SP: ' . $d->nomor_sp . ' | ' : '' }}{{ $d->process_label }}</span>
                             </td>
-                            <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$d['status']" /></td>
+                            <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$d->status" /></td>
                             <td class="px-5 py-3.5 text-xs text-slate-500">
-                                @if($d['file'])
-                                    {{ $d['file'] }} ({{ $d['user'] }}, {{ $d['tgl'] }})
+                                @if($d->file_name)
+                                    {{ $d->file_name }} ({{ $d->uploaded_by }}, {{ optional($d->uploaded_at)->format('d M Y') ?? '-' }})
                                 @else
                                     -
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-right space-x-3">
-                                @if($d['file'])
-                                    <button type="button" data-modal-open="modal-preview-dokumen" class="text-xs font-medium text-slate-600 hover:text-slate-900">Lihat</button>
-                                    <button type="button" data-modal-open="modal-upload-dokumen" class="text-xs font-medium text-brand-600 hover:underline">Ganti</button>
-                                @elseif($d['status'] === 'belum_tersedia')
-                                    <button type="button" data-modal-open="modal-upload-dokumen" class="text-xs font-medium text-brand-600 hover:underline">Upload</button>
-                                @else
-                                    <span class="text-xs text-slate-400">-</span>
+                                @if($d->file_path)
+                                    <a href="{{ route('documents.download', $d) }}" class="text-xs font-medium text-slate-600 hover:text-slate-900">Unduh</a>
+                                @endif
+                                @if($d->status !== 'tidak_wajib')
+                                    <button type="button"
+                                            data-modal-edit="{{ json_encode(['modalId' => 'modal-upload-dokumen', 'formId' => 'form-upload-dokumen', 'action' => route('documents.upload'), 'method' => 'POST', 'fields' => ['document_id' => $d->id, 'nomor_sp' => $d->nomor_sp, 'title' => $d->title, 'doc_type' => $d->doc_type, 'notes' => $d->notes]]) }}"
+                                            class="text-xs font-medium text-brand-600 hover:underline">{{ $d->file_name ? 'Ganti' : 'Upload' }}</button>
                                 @endif
                             </td>
                         </tr>
@@ -83,43 +109,36 @@
                 </tbody>
             </table>
         </div>
-        <x-pagination :perPage="20" :from="1" :to="count($documents)" :total="count($documents)" />
+        <x-pagination :perPage="20" :from="1" :to="min(20, $documents->count())" :total="$documents->count()" />
     </div>
 </div>
 
 <x-modal id="modal-upload-dokumen" title="Upload / Ganti Dokumen">
-    <form class="space-y-4">
+    <form id="form-upload-dokumen" method="POST" action="{{ route('documents.upload') }}" enctype="multipart/form-data" class="space-y-4">
+        @csrf
+        <input type="hidden" name="document_id" value="">
+        <div>
+            <label class="block text-xs font-medium text-slate-700">Nomor SP / Paket Pengadaan</label>
+            <select name="nomor_sp" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <option value="">Umum / Tanpa Nomor SP</option>
+                @foreach($spSummaries as $spSum)
+                    <option value="{{ $spSum['nomor_sp'] }}">{{ $spSum['nomor_sp'] }} - {{ $spSum['pekerjaan'] }}</option>
+                @endforeach
+            </select>
+        </div>
         <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-xs font-medium text-slate-700">Untuk Transaksi *</label><select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option>Barang Masuk - CV. Setia (Pengadaan ATK LSP)</option><option>Pengambilan - Pengadaan ATK LSP</option><option>Permintaan - Bagian LSP</option></select></div>
-            <div><label class="block text-xs font-medium text-slate-700">Jenis Dokumen *</label><select class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option>BAHP Gudang</option><option>Surat Pesanan</option><option>Faktur Pengiriman</option><option>Dokumentasi Pengiriman</option><option>Permohonan Pengambilan</option><option>Berita Acara Pengambilan</option><option>Dokumentasi Pengambilan</option><option>Daftar Bahan</option></select></div>
+            <div><label class="block text-xs font-medium text-slate-700">Untuk Transaksi *</label><select name="title" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option>Barang Masuk - CV. Setia</option><option>Pengambilan - Pengadaan ATK LSP</option><option>Permintaan - Pengadaan ATK LSP</option></select></div>
+            <div><label class="block text-xs font-medium text-slate-700">Jenis Dokumen *</label><select name="doc_type" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option>BAHP Gudang</option><option>Surat Pesanan</option><option>Faktur Pengiriman</option><option>Dokumentasi pengiriman</option><option>Permohonan pengambilan (Bagian/Kejuruan)</option><option>Berita Acara Pengambilan</option><option>Dokumentasi pengambilan</option><option>Daftar Bahan</option></select></div>
         </div>
         <div>
             <label class="block text-xs font-medium text-slate-700">Pilih File (PDF, JPG, JPEG, PNG, XLSX) *</label>
-            <input type="file" accept=".pdf,.jpg,.jpeg,.png,.xlsx" class="mt-1.5 block w-full rounded-lg border border-slate-200 p-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-brand-700">
+            <input name="file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls" class="mt-1.5 block w-full rounded-lg border border-slate-200 p-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-brand-700">
         </div>
-        <div><label class="block text-xs font-medium text-slate-700">Catatan</label><input type="text" placeholder="Opsional" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+        <div><label class="block text-xs font-medium text-slate-700">Catatan</label><input name="notes" type="text" placeholder="Opsional" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         <div class="flex justify-end gap-2">
             <button type="button" data-modal-close="modal-upload-dokumen" class="btn btn-secondary">Batal</button>
-            <button type="button" data-demo-action="Dokumen berhasil diunggah & riwayat diperbarui." data-close-modal="modal-upload-dokumen" class="btn btn-primary">Simpan</button>
+            <button type="submit" class="btn btn-primary">Simpan</button>
         </div>
     </form>
-</x-modal>
-
-<x-modal id="modal-preview-dokumen" title="Pratinjau Dokumen &amp; Riwayat" maxWidth="max-w-2xl">
-    <div class="space-y-4">
-        <div class="flex h-52 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-center p-6">
-            <div>
-                <p class="text-sm font-medium text-slate-700">Pratinjau Dokumen PDF / Gambar</p>
-                <p class="mt-1 text-xs text-slate-500">DOKUMENTASI_PENERIMAAN.jpg - Jumadi (13 Feb 2026 09:15)</p>
-            </div>
-        </div>
-        <div class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
-            <p class="font-medium text-slate-700 mb-1">Riwayat Unggahan:</p>
-            <p>Versi 1 - Diunggah oleh Jumadi pada 13 Feb 2026 09:15</p>
-        </div>
-        <div class="flex justify-end">
-            <button type="button" data-modal-close="modal-preview-dokumen" class="btn btn-secondary">Tutup</button>
-        </div>
-    </div>
 </x-modal>
 @endsection

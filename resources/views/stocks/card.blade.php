@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Riwayat Stok ' . $code)
+@section('title', 'Riwayat Stok ' . $item->kode)
 @section('page-title', 'Stok Gudang / Riwayat Barang')
 
 @section('content')
 <div class="space-y-6">
-    <x-page-header title="Riwayat Stok (Kartu Stok) - {{ $code }}" description="Urutan waktu barang masuk, keluar, dan penyesuaian stok beserta petugasnya.">
+    <x-page-header title="Riwayat Stok (Kartu Stok) - {{ $item->kode }}" description="Urutan waktu barang masuk, keluar, dan penyesuaian stok beserta petugasnya.">
         <x-slot:actions>
             <a href="{{ route('stocks.index') }}" class="btn btn-secondary print:hidden">
                 <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
@@ -18,15 +18,13 @@
         </x-slot:actions>
     </x-page-header>
 
-    <!-- 1 Card Terpadu -->
     <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
-        @php $curItem = collect($items)->firstWhere('kode', $code) ?? ($items[0] ?? ['kode' => 'BRG-ATK-001', 'nama' => 'Remover stapler', 'spek' => 'SDI', 'satuan' => 'pcs', 'jumlah' => 3]); @endphp
         <div class="p-6">
             <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                <div><dt class="text-xs text-slate-500">Kode Barang</dt><dd class="font-semibold tabular-nums text-slate-900">{{ $curItem['kode'] }}</dd></div>
-                <div><dt class="text-xs text-slate-500">Nama Barang &amp; Spesifikasi</dt><dd class="font-medium text-slate-900">{{ $curItem['nama'] }}</dd><dd class="text-xs text-slate-400">{{ $curItem['spek'] }}</dd></div>
-                <div><dt class="text-xs text-slate-500">Lokasi Penyimpanan</dt><dd>Gudang Utama BBPVP Semarang</dd></div>
-                <div><dt class="text-xs text-slate-500">Sisa Stok Saat Ini</dt><dd class="font-semibold tabular-nums text-slate-900">0 {{ $curItem['satuan'] }}</dd></div>
+                <div><dt class="text-xs text-slate-500">Kode Barang</dt><dd class="font-semibold tabular-nums text-slate-900">{{ $item->kode }}</dd></div>
+                <div><dt class="text-xs text-slate-500">Nama Barang &amp; Spesifikasi</dt><dd class="font-medium text-slate-900">{{ $item->nama }}</dd><dd class="text-xs text-slate-400">{{ $item->spek }}</dd></div>
+                <div><dt class="text-xs text-slate-500">Lokasi Penyimpanan</dt><dd>{{ $item->location?->nama ?? 'Gudang Utama BBPVP Semarang' }}</dd></div>
+                <div><dt class="text-xs text-slate-500">Sisa Stok Saat Ini</dt><dd class="font-semibold tabular-nums text-slate-900">{{ $currentStock }} {{ $item->unit?->simbol }}</dd></div>
             </dl>
         </div>
 
@@ -48,23 +46,22 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @foreach([
-                            ['tgl' => '24 Feb 2026', 'no' => 'ISS-2026-0031', 'jenis' => 'keluar', 'in' => 0, 'out' => $curItem['jumlah'], 'saldo' => 0, 'ket' => 'Diambil untuk Pengadaan ATK LSP (Nur Tri Anggraini, S.Pd.)', 'user' => 'Jumadi'],
-                            ['tgl' => '13 Feb 2026', 'no' => 'RCV-2026-0024', 'jenis' => 'masuk', 'in' => $curItem['jumlah'], 'out' => 0, 'saldo' => $curItem['jumlah'], 'ket' => 'Barang masuk dari CV. Setia (Pengadaan ATK LSP)', 'user' => 'Jumadi'],
-                        ] as $m)
+                        @forelse($movements as $m)
                             <tr class="hover:bg-slate-50/60">
                                 <td class="whitespace-nowrap px-6 py-3.5 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
-                                <td class="whitespace-nowrap px-6 py-3.5 text-slate-500">{{ $m['tgl'] }}</td>
-                                <td class="whitespace-nowrap px-6 py-3.5"><x-status-badge :status="$m['jenis']" /></td>
-                                <td class="whitespace-nowrap px-6 py-3.5 text-right tabular-nums font-medium text-emerald-700">{{ $m['in'] > 0 ? '+' . $m['in'] : '-' }}</td>
-                                <td class="whitespace-nowrap px-6 py-3.5 text-right tabular-nums font-medium text-rose-600">{{ $m['out'] > 0 ? '-' . $m['out'] : '-' }}</td>
-                                <td class="whitespace-nowrap px-6 py-3.5 text-right tabular-nums font-semibold text-slate-900">{{ $m['saldo'] }} {{ $curItem['satuan'] }}</td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-slate-500">{{ $m->movement_date->format('d M Y') }}</td>
+                                <td class="whitespace-nowrap px-6 py-3.5"><x-status-badge :status="$m->movement_type" /></td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-right tabular-nums font-medium text-emerald-700">{{ $m->qty_in > 0 ? '+' . $m->qty_in : '-' }}</td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-right tabular-nums font-medium text-rose-600">{{ $m->qty_out > 0 ? '-' . $m->qty_out : '-' }}</td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-right tabular-nums font-semibold text-slate-900">{{ $m->balance_after }} {{ $item->unit?->simbol }}</td>
                                 <td class="px-6 py-3.5">
-                                    <p class="text-slate-700">{{ $m['ket'] }}</p>
-                                    <p class="text-xs text-slate-400">{{ $m['no'] }} - Petugas: {{ $m['user'] }}</p>
+                                    <p class="text-slate-700">{{ $m->description }}</p>
+                                    <p class="text-xs text-slate-400">{{ $m->reference_code }} - Petugas: {{ $m->actor_name }}</p>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="7" class="px-6 py-6 text-center text-slate-400">Belum ada riwayat mutasi stok untuk barang ini.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

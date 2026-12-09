@@ -1,7 +1,13 @@
 @php
 $activeRole = $activeRole ?? 'super_admin';
-$isSuperAdmin = $activeRole === 'super_admin';
-$isAdminOrSuper = in_array($activeRole, ['super_admin', 'admin_gudang'], true);
+$canTraining = $authUser?->canAccessModule('training_materials') ?? false;
+$canReceipts = $authUser?->canAccessModule('receipts') ?? false;
+$canRequests = $authUser?->canAccessModule('requests') ?? false;
+$canIssues = $authUser?->canAccessModule('issues') ?? false;
+$canMaster = $authUser?->canAccessModule('master') ?? false;
+$canDocsReports = $authUser?->canAccessModule('documents_reports') ?? false;
+$canAdmin = $authUser?->canAccessModule('admin') ?? false;
+$hasWarehouseOps = $canReceipts || $canIssues || $canDocsReports || $canMaster;
 
 $navClass = function (bool $active) {
 return $active
@@ -63,11 +69,13 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
             </ul>
         </div>
 
-        @if($isAdminOrSuper)
+        @if($hasWarehouseOps)
         <!-- Alur Transaksi Gudang (Urutan Kronologis 1 -> 5) -->
+        @if($canTraining || $canReceipts || $canRequests || $canIssues || $canDocsReports)
         <div>
             <p class="px-3 mb-1.5 text-xs font-medium text-blue-200/75">Alur Kerja</p>
             <ul class="space-y-0.5">
+                @if($canTraining)
                 <li>
                     @php $active = request()->routeIs('training-materials.*'); @endphp
                     <a href="{{ route('training-materials.index') }}"
@@ -76,6 +84,8 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
                         <span>Rencana Bahan</span>
                     </a>
                 </li>
+                @endif
+                @if($canReceipts)
                 <li>
                     @php $active = request()->routeIs('receipts.*'); @endphp
                     <a href="{{ route('receipts.index') }}"
@@ -84,6 +94,8 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
                         <span>Barang Masuk</span>
                     </a>
                 </li>
+                @endif
+                @if($canRequests)
                 <li>
                     @php $active = request()->routeIs('requests.*'); @endphp
                     <a href="{{ route('requests.index') }}"
@@ -92,9 +104,13 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
                             <span class="w-4 text-xs font-semibold tabular-nums {{ $active ? 'text-brand-600' : 'text-blue-200/80' }}">3.</span>
                             <span>Permintaan Barang</span>
                         </span>
-                        <span class="inline-flex items-center justify-center rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-slate-900">1</span>
+                        @if(($sidebarOpenRequestsCount ?? 0) > 0)
+                        <span class="inline-flex items-center justify-center rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-slate-900">{{ $sidebarOpenRequestsCount }}</span>
+                        @endif
                     </a>
                 </li>
+                @endif
+                @if($canIssues)
                 <li>
                     @php $active = request()->routeIs('issues.*'); @endphp
                     <a href="{{ route('issues.index') }}"
@@ -103,6 +119,8 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
                         <span>Penyerahan &amp; BA</span>
                     </a>
                 </li>
+                @endif
+                @if($canDocsReports)
                 <li>
                     @php $active = request()->routeIs('stocks.*'); @endphp
                     <a href="{{ route('stocks.index') }}"
@@ -111,9 +129,12 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
                         <span>Stok &amp; Kartu Stok</span>
                     </a>
                 </li>
+                @endif
             </ul>
         </div>
+        @endif
 
+        @if($canMaster)
         <!-- Data Master -->
         <div>
             <button type="button"
@@ -146,6 +167,9 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
             </ul>
         </div>
 
+        @endif
+
+        @if($canDocsReports)
         <!-- Arsip & Laporan -->
         <div>
             <p class="px-3 mb-1.5 text-xs font-medium text-blue-200/75">Arsip &amp; Laporan</p>
@@ -160,7 +184,9 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
                             </svg>
                             <span>Kelengkapan Berkas</span>
                         </span>
-                        <span class="inline-flex items-center justify-center rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-slate-900">4</span>
+                        @if(($sidebarPendingDocsCount ?? 0) > 0)
+                        <span class="inline-flex items-center justify-center rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-slate-900">{{ $sidebarPendingDocsCount }}</span>
+                        @endif
                     </a>
                 </li>
                 <li>
@@ -175,11 +201,13 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
                 </li>
             </ul>
         </div>
+        @endif
         @else
-        <!-- Menu Khusus Panitia / Petugas (Urutan 1 -> 3) -->
+        <!-- Menu Khusus Pegawai (Urutan 1 -> 3) -->
         <div>
             <p class="px-3 mb-1.5 text-xs font-medium text-blue-200/75">Alur Permintaan</p>
             <ul class="space-y-0.5">
+                @if($canTraining)
                 <li>
                     @php $active = request()->routeIs('training-materials.*'); @endphp
                     <a href="{{ route('training-materials.index') }}"
@@ -188,6 +216,8 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
                         <span>Rencana Bahan</span>
                     </a>
                 </li>
+                @endif
+                @if($canRequests)
                 <li>
                     @php $active = request()->routeIs('requests.create'); @endphp
                     <a href="{{ route('requests.create') }}"
@@ -204,14 +234,17 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
                             <span class="w-4 text-xs font-semibold tabular-nums {{ $active ? 'text-brand-600' : 'text-blue-200/80' }}">3.</span>
                             <span>Riwayat Permintaan</span>
                         </span>
-                        <span class="inline-flex items-center justify-center rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-slate-900">1</span>
+                        @if(($sidebarOpenRequestsCount ?? 0) > 0)
+                        <span class="inline-flex items-center justify-center rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-slate-900">{{ $sidebarOpenRequestsCount }}</span>
+                        @endif
                     </a>
                 </li>
+                @endif
             </ul>
         </div>
         @endif
 
-        @if($isSuperAdmin)
+        @if($canAdmin)
         <!-- Pengaturan Sistem -->
         <div>
             <p class="px-3 mb-1.5 text-xs font-medium text-blue-200/75">Pengaturan Sistem</p>

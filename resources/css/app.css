@@ -67,6 +67,38 @@
     .btn-warning {
         @apply bg-gradient-to-b from-amber-500 to-amber-600 text-white shadow-sm shadow-amber-600/20 hover:from-amber-600 hover:to-amber-700 focus-visible:ring-amber-500;
     }
+
+    .excel-grid thead {
+        @apply bg-slate-100 text-slate-700;
+    }
+
+    .excel-grid .custom-select-btn {
+        @apply rounded-none border-0 bg-transparent px-3 py-2 text-sm hover:border-0 focus:bg-brand-50/40 focus:ring-2 focus:ring-inset focus:ring-brand-500/30;
+    }
+
+    .table-scroll-x {
+        scrollbar-width: thin;
+        scrollbar-color: #94a3b8 #f1f5f9;
+    }
+
+    .table-scroll-x::-webkit-scrollbar {
+        height: 10px;
+    }
+
+    .table-scroll-x::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .table-scroll-x::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+        border: 2px solid #f1f5f9;
+    }
+
+    .table-scroll-x::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
 }
 
 @media screen {

@@ -1,0 +1,246 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Activity;
+use App\Models\ActivityMaterial;
+use App\Models\Employee;
+use App\Models\Issue;
+use App\Models\Item;
+use App\Models\Receipt;
+use App\Models\StockBalance;
+use App\Services\WarehouseService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class TrainingMaterialController extends Controller
+{
+    public function __construct(private WarehouseService $warehouse)
+    {
+    }
+
+    public function index(Request $request)
+    {
+        $activities = Activity::orderBy('id')->get();
+        $selectedCode = $request->query('activity', $activities->first()?->kode ?? 'KEG-LSP-2026');
+        $selectedActivity = $activities->firstWhere('kode', $selectedCode) ?? $activities->first();
+
+        $materials = $selectedActivity
+            ? ActivityMaterial::with('item.unit')->where('activity_id', $selectedActivity->id)->orderBy('id')->get()
+            : collect();
+
+        $allItems = Item::with('unit')->where('status', 'aktif')->orderBy('nama')->get();
+        $kajurs = Employee::where('peran', 'like', '%Kajur%')->orderBy('nama')->get();
+        $bmnOperators = Employee::where('peran', 'like', '%BMN%')->orderBy('nama')->get();
+
+        return view('training-materials.index', compact(
+            'activities',
+            'selectedActivity',
+            'materials',
+            'allItems',
+            'kajurs',
+            'bmnOperators'
+        ));
+    }
+
+    public function storePlan(Request $request)
+    {
+        if ($request->has('items') && is_array($request->input('items'))) {
+            $data = $request->validate([
+                'activity_id' => ['required', 'exists:activities,id'],
+                'recorded_at' => ['nullable', 'date'],
+                'items' => ['required', 'array', 'min:1'],
+                'items.*.item_id' => ['nullable'],
+                'items.*.new_nama' => ['nullable', 'string', 'max:255'],
+                'items.*.new_spek' => ['nullable', 'string', 'max:255'],
+                'items.*.new_satuan' => ['nullable', 'string', 'max:50'],
+                'items.*.planned_qty' => ['required', 'integer', 'min:1'],
+                'items.*.ket' => ['nullable', 'string', 'max:255'],
+            ]);
+
+            $activity = Activity::findOrFail($data['activity_id']);
+            $savedCount = DB::transaction(function () use ($data, $activity) {
+                $count = 0;
+                foreach ($data['items'] as $row) {
+                    $rawId = $row['item_id'] ?? null;
+                    $hasNew = !empty(trim((string) ($row['new_nama'] ?? '')));
+                    if (($rawId === null || $rawId === '' || $rawId === '__new__') && !$hasNew) {
+                        continue;
+                    }
+                    if ($rawId === null || $rawId === '' || $rawId === '__new__') {
+                        $item = $this->warehouse->findOrCreateItem(
+                            (string) $row['new_nama'],
+                            $row['new_spek'] ?? null,
+                            $row['new_satuan'] ?? null
+                        );
+                        $itemId = $item->id;
+                    } else {
+                        $itemId = (int) $rawId;
+                        if (!Item::whereKey($itemId)->exists()) {
+                            continue;
+                        }
+                    }
+
+                    ActivityMaterial::updateOrCreate(
+                        ['activity_id' => $activity->id, 'item_id' => $itemId],
+                        [
+                            'planned_qty' => $row['planned_qty'],
+                            'recorded_at' => $data['recorded_at'] ?? now()->toDateString(),
+                            'ket' => $row['ket'] ?? null,
+                        ]
+                    );
+                    $count++;
+                }
+                return $count;
+            });
+
+            if ($savedCount === 0) {
+                return back()->withErrors(['items' => 'Minimal satu baris barang rencana bahan harus valid.'])->withInput();
+            }
+
+            $this->warehouse->log(
+                'Kegiatan & Bahan',
+                'Simpan Rencana Bahan',
+                'Mencatat Form 1 (' . $savedCount . ' jenis barang) untuk ' . $activity->nama
+            );
+
+            return redirect()
+                ->route('training-materials.index', ['activity' => $activity->kode])
+                ->with('success', $savedCount . ' item rencana kebutuhan bahan (Form 1) disimpan.');
+        }
+
+        $data = $request->validate([
+            'activity_id' => ['required', 'exists:activities,id'],
+            'item_id' => ['required', 'exists:items,id'],
+            'planned_qty' => ['required', 'integer', 'min:1'],
+            'recorded_at' => ['nullable', 'date'],
+            'ket' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $material = ActivityMaterial::updateOrCreate(
+            ['activity_id' => $data['activity_id'], 'item_id' => $data['item_id']],
+            [
+                'planned_qty' => $data['planned_qty'],
+                'recorded_at' => $data['recorded_at'] ?? now()->toDateString(),
+                'ket' => $data['ket'] ?? null,
+            ]
+        );
+
+        $activity = Activity::find($data['activity_id']);
+        $item = Item::find($data['item_id']);
+        $this->warehouse->log(
+            'Kegiatan & Bahan',
+            'Simpan Rencana Bahan',
+            'Mencatat Form 1 ' . ($item?->nama ?? '') . ' (' . $material->planned_qty . ') untuk ' . ($activity?->nama ?? '')
+        );
+
+        return redirect()
+            ->route('training-materials.index', ['activity' => $activity?->kode])
+            ->with('success', 'Rencana kebutuhan bahan (Form 1) disimpan (stok gudang tidak berkurang).');
+    }
+
+    public function storeRemaining(Request $request)
+    {
+        if ($request->has('items') && is_array($request->input('items'))) {
+            $data = $request->validate([
+                'activity_id' => ['required', 'exists:activities,id'],
+                'kajur_name' => ['nullable', 'string', 'max:255'],
+                'bmn_operator_name' => ['nullable', 'string', 'max:255'],
+                'items' => ['required', 'array', 'min:1'],
+                'items.*.item_id' => ['required', 'exists:items,id'],
+                'items.*.sisa_baik' => ['required', 'integer', 'min:0'],
+                'items.*.sisa_rusak' => ['required', 'integer', 'min:0'],
+                'items.*.sisa_usang' => ['required', 'integer', 'min:0'],
+            ]);
+
+            $activity = Activity::findOrFail($data['activity_id']);
+            DB::transaction(function () use ($data, $activity) {
+                foreach ($data['items'] as $row) {
+                    $material = ActivityMaterial::firstOrCreate(
+                        ['activity_id' => $activity->id, 'item_id' => $row['item_id']],
+                        ['planned_qty' => 0, 'used_qty' => 0]
+                    );
+                    $material->update([
+                        'sisa_baik' => $row['sisa_baik'],
+                        'sisa_rusak' => $row['sisa_rusak'],
+                        'sisa_usang' => $row['sisa_usang'],
+                        'kajur_name' => $data['kajur_name'] ?? $material->kajur_name,
+                        'bmn_operator_name' => $data['bmn_operator_name'] ?? $material->bmn_operator_name,
+                        'recorded_at' => now()->toDateString(),
+                    ]);
+                }
+            });
+
+            $this->warehouse->log(
+                'Kegiatan & Bahan',
+                'Posting Laporan Sisa',
+                'Catat sisa bahan massal Form 4 (' . count($data['items']) . ' barang) pada ' . $activity->nama
+            );
+
+            return redirect()
+                ->route('training-materials.index', ['activity' => $activity->kode])
+                ->with('success', 'Laporan sisa bahan (Form 4) untuk ' . count($data['items']) . ' barang berhasil dicatat.');
+        }
+
+        $data = $request->validate([
+            'activity_id' => ['required', 'exists:activities,id'],
+            'item_id' => ['required', 'exists:items,id'],
+            'sisa_baik' => ['required', 'integer', 'min:0'],
+            'sisa_rusak' => ['required', 'integer', 'min:0'],
+            'sisa_usang' => ['required', 'integer', 'min:0'],
+            'kajur_name' => ['nullable', 'string', 'max:255'],
+            'bmn_operator_name' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $material = ActivityMaterial::firstOrCreate(
+            ['activity_id' => $data['activity_id'], 'item_id' => $data['item_id']],
+            ['planned_qty' => 0, 'used_qty' => 0]
+        );
+
+        $before = $material->only(['sisa_baik', 'sisa_rusak', 'sisa_usang']);
+        $material->update([
+            'sisa_baik' => $data['sisa_baik'],
+            'sisa_rusak' => $data['sisa_rusak'],
+            'sisa_usang' => $data['sisa_usang'],
+            'kajur_name' => $data['kajur_name'],
+            'bmn_operator_name' => $data['bmn_operator_name'],
+            'recorded_at' => now()->toDateString(),
+        ]);
+
+        $activity = Activity::find($data['activity_id']);
+        $item = Item::find($data['item_id']);
+        $this->warehouse->log(
+            'Kegiatan & Bahan',
+            'Posting Laporan Sisa',
+            'Catat sisa bahan (Form 4) ' . ($item?->nama ?? '') . ' pada ' . ($activity?->nama ?? ''),
+            $before,
+            $material->only(['sisa_baik', 'sisa_rusak', 'sisa_usang'])
+        );
+
+        return redirect()
+            ->route('training-materials.index', ['activity' => $activity?->kode])
+            ->with('success', 'Laporan sisa bahan (Form 4) berhasil dicatat.');
+    }
+
+    public function cardActivity(string $code = 'KEG-LSP-2026')
+    {
+        $activity = Activity::where('kode', $code)->first() ?? Activity::firstOrFail();
+        $materials = ActivityMaterial::with('item.unit')->where('activity_id', $activity->id)->orderBy('id')->get();
+        $issues = Issue::withCount('items')->where('activity_id', $activity->id)->latest('issue_date')->get();
+        $spReceipts = $activity->nomor_sp
+            ? Receipt::with(['supplier', 'items'])->where('nomor_sp', $activity->nomor_sp)->where('status', 'diposting')->get()
+            : collect();
+        $bmnOperator = Employee::where('peran', 'like', '%BMN%')->first();
+
+        return view('training-materials.card-activity', compact('activity', 'materials', 'issues', 'spReceipts', 'bmnOperator'));
+    }
+
+    public function cardItem(string $code = 'BRG-ATK-001')
+    {
+        $item = Item::with(['category', 'unit'])->where('kode', $code)->first() ?? Item::with(['category', 'unit'])->firstOrFail();
+        $stockQty = (int) StockBalance::where('item_id', $item->id)->sum('qty');
+        $usages = ActivityMaterial::with('activity')->where('item_id', $item->id)->get();
+
+        return view('training-materials.card-item', compact('item', 'stockQty', 'usages'));
+    }
+}
