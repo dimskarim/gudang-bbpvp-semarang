@@ -12,7 +12,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full bg-slate-50 text-slate-800 font-sans">
+<body class="h-full bg-slate-50 font-sans text-sm leading-relaxed text-slate-800 antialiased">
     @yield('content')
 </body>
 </html>

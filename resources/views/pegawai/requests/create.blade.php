@@ -24,15 +24,15 @@
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-600">Nomor Permintaan</label>
-                    <input type="text" value="{{ $nextCode }}" readonly class="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm tabular-nums text-slate-600">
+                    <input type="text" value="{{ $nextCode }}" readonly class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm tabular-nums text-slate-600">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600">Tanggal Permintaan *</label>
-                    <input name="request_date" type="date" required value="{{ date('Y-m-d') }}" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                    <input name="request_date" type="date" required value="{{ date('Y-m-d') }}" class="mt-1.5 w-full rounded-lg border border-slate-500 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none text-slate-600">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600">Keperluan Untuk *</label>
-                    <select id="jenis-permintaan" name="jenis" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <select id="jenis-permintaan" name="jenis" class="mt-1.5 w-full rounded-lg border border-slate-500 px-3 py-2 text-sm text-slate-600">
                         <option value="pelatihan">Kegiatan Pelatihan</option>
                         <option value="umum">Keperluan Umum (Non-Pelatihan)</option>
                     </select>
@@ -79,18 +79,8 @@
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h3 class="text-sm font-semibold text-slate-900">Barang yang Diminta</h3>
-                    <p id="request-package-hint" class="text-xs text-slate-400">Muat 1 paket SP/Form 1 sekaligus, tempel dari Excel, atau tambah beberapa baris sekaligus.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <button type="button" id="load-sp-package-btn" class="btn btn-soft btn-sm">
-                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-                        </svg>
-                        <span>Muat Paket SP</span>
-                    </button>
-                    <button type="button" id="load-activity-package-btn" class="btn btn-secondary btn-sm">
-                        <span>Muat Paket Form 1</span>
-                    </button>
                     <button type="button" data-modal-open="modal-paste-request-excel" class="btn btn-secondary btn-sm">
                         <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
@@ -99,10 +89,7 @@
                     </button>
                     <button type="button" id="add-request-five-rows" class="btn btn-secondary btn-sm">+5 Baris</button>
                     <button type="button" id="add-request-row" class="btn btn-soft btn-sm">
-                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                        </svg>
-                        <span>+1 Baris</span>
+                        +1 Baris</span>
                     </button>
                 </div>
             </div>

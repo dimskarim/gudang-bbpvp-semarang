@@ -22,7 +22,7 @@
     <div class="rounded-xl border border-slate-200/80 bg-white p-8">
         <div class="border-b border-slate-200 pb-5 text-center">
             <img src="{{ asset('images/logo-kemnaker.png') }}" alt="Logo KEMNAKER" class="mx-auto mb-2.5 h-11 w-11 object-contain">
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Kementerian Ketenagakerjaan Republik Indonesia</p>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Kementerian Ketenagakerjaan Republik Indonesia</p>
             <p class="text-xs font-medium text-slate-600">Balai Besar Pelatihan Vokasi dan Produktivitas (BBPVP) Semarang</p>
             <h2 class="mt-2 text-lg font-semibold text-slate-900">BERITA ACARA PENGAMBILAN BARANG</h2>
             <p class="mt-1 text-xs tabular-nums text-slate-500">Nomor: {{ $issue->code }} | Tanggal: {{ $issue->issue_date->translatedFormat('d F Y') }}</p>

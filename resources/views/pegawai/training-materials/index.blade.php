@@ -11,14 +11,16 @@
         <x-slot:actions>
             <button type="button" data-modal-open="modal-sisa-bahan" class="btn btn-secondary print:hidden">Lapor Sisa Bahan (Form 4)</button>
             @if(!$isPanitia)
-                <a href="{{ route('receipts.create') }}" class="btn btn-secondary print:hidden">Ke Barang Masuk</a>
+            <a href="{{ route('receipts.create') }}" class="btn btn-secondary print:hidden">Ke Barang Masuk</a>
             @else
-                <a href="{{ route('requests.create') }}" class="btn btn-secondary print:hidden">Ajukan Permintaan</a>
+            <a href="{{ route('requests.create') }}" class="btn btn-secondary print:hidden">Ajukan Permintaan</a>
             @endif
             <button type="button"
-                    data-modal-create="{{ json_encode(['modalId' => 'modal-kebutuhan-bahan', 'formId' => 'form-rencana-bahan', 'action' => route('training-materials.store-plan')]) }}"
-                    class="btn btn-primary print:hidden">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                data-modal-create="{{ json_encode(['modalId' => 'modal-kebutuhan-bahan', 'formId' => 'form-rencana-bahan', 'action' => route('training-materials.store-plan')]) }}"
+                class="btn btn-primary print:hidden">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
                 <span>Tambah Rencana</span>
             </button>
         </x-slot:actions>
@@ -29,29 +31,29 @@
         <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between" data-filter-container="materials-table-body">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <select id="select-pelatihan"
-                        data-navigate-base="{{ route('training-materials.index') }}"
-                        data-navigate-param="activity"
-                        class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800">
+                    data-navigate-base="{{ route('training-materials.index') }}"
+                    data-navigate-param="activity"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800">
                     @foreach($activities as $act)
-                        <option value="{{ $act->kode }}" @selected($selectedActivity && $selectedActivity->id === $act->id)>{{ $act->nama }}</option>
+                    <option value="{{ $act->kode }}" @selected($selectedActivity && $selectedActivity->id === $act->id)>{{ $act->nama }}</option>
                     @endforeach
                 </select>
                 <input data-filter-search type="text" placeholder="Cari nama barang..."
-                       class="w-full rounded-lg border border-slate-200 px-3.5 py-2 text-sm placeholder-slate-400 focus:border-brand-500 focus:outline-none sm:w-56">
+                    class="w-full rounded-lg border border-slate-200 px-3.5 py-2 text-sm placeholder-slate-400 focus:border-brand-500 focus:outline-none sm:w-56">
             </div>
 
             @if($selectedActivity)
-                <a id="link-kartu-kegiatan" href="{{ route('training-materials.card-activity', ['code' => $selectedActivity->kode]) }}"
-                   class="text-xs font-medium text-brand-600 hover:underline">
-                    Lihat Kartu Bahan Kegiatan
-                </a>
+            <a id="link-kartu-kegiatan" href="{{ route('training-materials.card-activity', ['code' => $selectedActivity->kode]) }}"
+                class="text-xs font-medium text-brand-600 hover:underline">
+                Lihat Kartu Bahan Kegiatan
+            </a>
             @endif
         </div>
 
         @if($selectedActivity)
-            <div class="border-b border-slate-100 bg-slate-50/40 px-5 py-3 text-xs text-slate-500">
-                <span>Bagian {{ $selectedActivity->kejuruan ?? '-' }} | Unit Kerja: {{ $selectedActivity->lokasi ?? 'BBPVP Semarang' }} | Penanggung Jawab: {{ $selectedActivity->pj ?? '-' }}@if($selectedActivity->nomor_sp) | No. SP: <strong class="text-slate-700">{{ $selectedActivity->nomor_sp }}</strong>@endif</span>
-            </div>
+        <div class="border-b border-slate-100 bg-slate-50/40 px-5 py-3 text-xs text-slate-500">
+            <span>Bagian {{ $selectedActivity->kejuruan ?? '-' }} | Mengajukan: {{ $selectedActivity->pj ?? '-' }}@if($selectedActivity->nomor_sp) | No. SP: <strong class="text-slate-700">{{ $selectedActivity->nomor_sp }}</strong>@endif</span>
+        </div>
         @endif
 
         <div class="overflow-x-auto">
@@ -70,27 +72,27 @@
                 </thead>
                 <tbody id="materials-table-body" class="divide-y divide-slate-100">
                     @forelse($materials as $row)
-                        @php $sisa = max(0, $row->planned_qty - $row->used_qty); @endphp
-                        <tr data-filter-row class="hover:bg-slate-50/60">
-                            <td class="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums text-slate-700">{{ $loop->iteration }}</td>
-                            <td class="px-5 py-3.5">
-                                <a href="{{ route('training-materials.card-item', ['code' => $row->item->kode]) }}" class="font-medium text-slate-900 hover:text-brand-600">{{ $row->item->nama }}</a>
-                            </td>
-                            <td class="px-5 py-3.5 text-slate-600">{{ $row->item->spek ?? '-' }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-right tabular-nums text-slate-700">{{ $row->planned_qty }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">{{ $row->item->unit?->simbol ?? '-' }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5">
-                                <span class="font-semibold tabular-nums {{ $sisa === 0 ? 'text-emerald-700' : 'text-amber-700' }}">
-                                    {{ $sisa }} {{ $row->item->unit?->simbol ?? '' }}
-                                </span>
-                                <span class="block text-xs text-slate-400">{{ $row->used_qty }} {{ $row->item->unit?->simbol ?? '' }} sudah diambil</span>
-                            </td>
-                            <td class="px-5 py-3.5 text-slate-400">{{ $row->ket ?? '-' }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-right space-x-3 print:hidden">
-                                <a href="{{ route('training-materials.card-item', ['code' => $row->item->kode]) }}" class="text-xs font-medium text-slate-500 hover:text-slate-900">Pemakaian</a>
-                                <button type="button"
-                                        data-plan-edit
-                                        data-modal-edit="{{ json_encode([
+                    @php $sisa = max(0, $row->planned_qty - $row->used_qty); @endphp
+                    <tr data-filter-row class="hover:bg-slate-50/60">
+                        <td class="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums text-slate-700">{{ $loop->iteration }}</td>
+                        <td class="px-5 py-3.5">
+                            <a href="{{ route('training-materials.card-item', ['code' => $row->item->kode]) }}" class="font-medium text-slate-900 hover:text-brand-600">{{ $row->item->nama }}</a>
+                        </td>
+                        <td class="px-5 py-3.5 text-slate-600">{{ $row->item->spek ?? '-' }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-right tabular-nums text-slate-700">{{ $row->planned_qty }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">{{ $row->item->unit?->simbol ?? '-' }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5">
+                            <span class="font-semibold tabular-nums {{ $sisa === 0 ? 'text-emerald-700' : 'text-amber-700' }}">
+                                {{ $sisa }} {{ $row->item->unit?->simbol ?? '' }}
+                            </span>
+                            <span class="block text-xs text-slate-400">{{ $row->used_qty }} {{ $row->item->unit?->simbol ?? '' }} sudah diambil</span>
+                        </td>
+                        <td class="px-5 py-3.5 text-slate-400">{{ $row->ket ?? '-' }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-right space-x-3 print:hidden">
+                            <a href="{{ route('training-materials.card-item', ['code' => $row->item->kode]) }}" class="text-xs font-medium text-slate-500 hover:text-slate-900">Pemakaian</a>
+                            <button type="button"
+                                data-plan-edit
+                                data-modal-edit="{{ json_encode([
                                             'modalId' => 'modal-kebutuhan-bahan',
                                             'formId' => 'form-rencana-bahan',
                                             'action' => route('training-materials.store-plan'),
@@ -103,13 +105,13 @@
                                                 'items[0][ket]' => $row->ket,
                                             ]
                                         ]) }}"
-                                        class="text-xs font-medium text-brand-600 hover:underline">Ubah</button>
-                            </td>
-                        </tr>
+                                class="text-xs font-medium text-brand-600 hover:underline">Ubah</button>
+                        </td>
+                    </tr>
                     @empty
-                        <tr>
-                            <td colspan="8" class="px-5 py-8 text-center text-sm text-slate-400">Belum ada rencana kebutuhan bahan untuk kegiatan ini. Klik "Tambah Rencana" untuk menyusun Form 1.</td>
-                        </tr>
+                    <tr>
+                        <td colspan="8" class="px-5 py-8 text-center text-sm text-slate-400">Belum ada rencana kebutuhan bahan untuk kegiatan ini. Klik "Tambah Rencana" untuk menyusun Form 1.</td>
+                    </tr>
                     @endforelse
                     <tr data-filter-empty class="hidden">
                         <td colspan="8" class="px-5 py-8 text-center text-sm text-slate-400">Tidak ada barang yang cocok.</td>
@@ -129,7 +131,7 @@
                 <label class="block text-xs font-medium text-slate-700">Kegiatan Pelatihan *</label>
                 <select name="activity_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                     @foreach($activities as $act)
-                        <option value="{{ $act->id }}" @selected($selectedActivity && $selectedActivity->id === $act->id)>{{ $act->nama }}</option>
+                    <option value="{{ $act->id }}" @selected($selectedActivity && $selectedActivity->id === $act->id)>{{ $act->nama }}</option>
                     @endforeach
                 </select>
             </div>
@@ -174,7 +176,7 @@
                             <td class="border-r border-slate-200 p-1">
                                 <select data-tm-col="item" name="items[0][item_id]" class="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-sm">
                                     @foreach($allItems as $it)
-                                        <option value="{{ $it->id }}" data-nama="{{ $it->nama }}" data-spek="{{ $it->spek }}">{{ $it->nama }} ({{ $it->spek }}, {{ $it->unit?->simbol }})</option>
+                                    <option value="{{ $it->id }}" data-nama="{{ $it->nama }}" data-spek="{{ $it->spek }}">{{ $it->nama }} ({{ $it->spek }}, {{ $it->unit?->simbol }})</option>
                                     @endforeach
                                     <option value="__new__">+ Barang Baru (Otomatis ke Master)</option>
                                 </select>
@@ -212,52 +214,56 @@
         <p class="text-xs text-slate-500">Catat sisa fisik bahan setelah pelatihan berakhir beserta kondisi barangnya sekaligus untuk laporan Operator BMN.</p>
         <input type="hidden" name="activity_id" value="{{ $selectedActivity?->id ?? $activities->first()?->id }}">
         @if($materials->isNotEmpty())
-            <div class="max-h-[45vh] overflow-auto rounded-lg border border-slate-200">
-                <table class="min-w-full divide-y divide-slate-100 text-xs">
-                    <thead class="sticky top-0 z-10 bg-slate-50 text-left font-semibold text-slate-600">
-                        <tr>
-                            <th class="px-3 py-2">Nomor</th>
-                            <th class="px-3 py-2">Barang</th>
-                            <th class="w-24 px-3 py-2 text-right">Baik</th>
-                            <th class="w-24 px-3 py-2 text-right">Rusak</th>
-                            <th class="w-24 px-3 py-2 text-right">Usang</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 bg-white">
-                        @foreach($materials as $idx => $mat)
-                            <tr>
-                                <td class="px-3 py-2 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
-                                <td class="px-3 py-2">
-                                    <span class="font-medium text-slate-900">{{ $mat->item->nama }}</span>
-                                    <span class="block text-[11px] text-slate-400">{{ $mat->item->spek }} ({{ $mat->item->unit?->simbol }})</span>
-                                    <input type="hidden" name="items[{{ $idx }}][item_id]" value="{{ $mat->item_id }}">
-                                </td>
-                                <td class="px-2 py-1.5"><input name="items[{{ $idx }}][sisa_baik]" type="number" min="0" value="{{ $mat->sisa_baik }}" class="w-full rounded border border-slate-300 px-2 py-1 text-right tabular-nums"></td>
-                                <td class="px-2 py-1.5"><input name="items[{{ $idx }}][sisa_rusak]" type="number" min="0" value="{{ $mat->sisa_rusak }}" class="w-full rounded border border-slate-300 px-2 py-1 text-right tabular-nums"></td>
-                                <td class="px-2 py-1.5"><input name="items[{{ $idx }}][sisa_usang]" type="number" min="0" value="{{ $mat->sisa_usang }}" class="w-full rounded border border-slate-300 px-2 py-1 text-right tabular-nums"></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @else
-            <div>
-                <label class="block text-xs font-medium text-slate-700">Barang *</label>
-                <select name="item_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    @foreach($allItems as $it)
-                        <option value="{{ $it->id }}">{{ $it->nama }} ({{ $it->spek }}, {{ $it->unit?->simbol }})</option>
+        <div class="max-h-[45vh] overflow-auto rounded-lg border border-slate-200">
+            <table class="min-w-full divide-y divide-slate-100 text-xs">
+                <thead class="sticky top-0 z-10 bg-slate-50 text-left font-semibold text-slate-600">
+                    <tr>
+                        <th class="px-3 py-2">Nomor</th>
+                        <th class="px-3 py-2">Barang</th>
+                        <th class="w-24 px-3 py-2 text-right">Baik</th>
+                        <th class="w-24 px-3 py-2 text-right">Rusak</th>
+                        <th class="w-24 px-3 py-2 text-right">Usang</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    @foreach($materials as $idx => $mat)
+                    <tr>
+                        <td class="px-3 py-2 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
+                        <td class="px-3 py-2">
+                            <span class="font-medium text-slate-900">{{ $mat->item->nama }}</span>
+                            <span class="block text-xs text-slate-400">{{ $mat->item->spek }} ({{ $mat->item->unit?->simbol }})</span>
+                            <input type="hidden" name="items[{{ $idx }}][item_id]" value="{{ $mat->item_id }}">
+                        </td>
+                        <td class="px-2 py-1.5"><input name="items[{{ $idx }}][sisa_baik]" type="number" min="0" value="{{ $mat->sisa_baik }}" class="w-full rounded border border-slate-300 px-2 py-1 text-right tabular-nums"></td>
+                        <td class="px-2 py-1.5"><input name="items[{{ $idx }}][sisa_rusak]" type="number" min="0" value="{{ $mat->sisa_rusak }}" class="w-full rounded border border-slate-300 px-2 py-1 text-right tabular-nums"></td>
+                        <td class="px-2 py-1.5"><input name="items[{{ $idx }}][sisa_usang]" type="number" min="0" value="{{ $mat->sisa_usang }}" class="w-full rounded border border-slate-300 px-2 py-1 text-right tabular-nums"></td>
+                    </tr>
                     @endforeach
-                </select>
-            </div>
-            <div class="grid grid-cols-3 gap-3">
-                <div><label class="block text-xs font-medium text-slate-700">Kondisi Baik</label><input name="sisa_baik" type="number" min="0" value="0" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"></div>
-                <div><label class="block text-xs font-medium text-slate-700">Kondisi Rusak</label><input name="sisa_rusak" type="number" min="0" value="0" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"></div>
-                <div><label class="block text-xs font-medium text-slate-700">Kondisi Usang</label><input name="sisa_usang" type="number" min="0" value="0" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"></div>
-            </div>
+                </tbody>
+            </table>
+        </div>
+        @else
+        <div>
+            <label class="block text-xs font-medium text-slate-700">Barang *</label>
+            <select name="item_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                @foreach($allItems as $it)
+                <option value="{{ $it->id }}">{{ $it->nama }} ({{ $it->spek }}, {{ $it->unit?->simbol }})</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+            <div><label class="block text-xs font-medium text-slate-700">Kondisi Baik</label><input name="sisa_baik" type="number" min="0" value="0" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"></div>
+            <div><label class="block text-xs font-medium text-slate-700">Kondisi Rusak</label><input name="sisa_rusak" type="number" min="0" value="0" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"></div>
+            <div><label class="block text-xs font-medium text-slate-700">Kondisi Usang</label><input name="sisa_usang" type="number" min="0" value="0" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"></div>
+        </div>
         @endif
         <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-xs font-medium text-slate-700">Kajur / Instruktur</label><select name="kajur_name" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option>Nur Tri Anggraini, S.Pd.</option>@foreach($kajurs as $k)<option>{{ $k->nama }}</option>@endforeach</select></div>
-            <div><label class="block text-xs font-medium text-slate-700">Operator BMN</label><select name="bmn_operator_name" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option>Debi Hartanti, S.Pd.</option>@foreach($bmnOperators as $b)<option>{{ $b->nama }}</option>@endforeach</select></div>
+            <div><label class="block text-xs font-medium text-slate-700">Kajur / Instruktur</label><select name="kajur_name" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <option>Nur Tri Anggraini, S.Pd.</option>@foreach($kajurs as $k)<option>{{ $k->nama }}</option>@endforeach
+                </select></div>
+            <div><label class="block text-xs font-medium text-slate-700">Operator BMN</label><select name="bmn_operator_name" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <option>Debi Hartanti, S.Pd.</option>@foreach($bmnOperators as $b)<option>{{ $b->nama }}</option>@endforeach
+                </select></div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
             <button type="button" data-modal-close="modal-sisa-bahan" class="btn btn-secondary">Batal</button>
@@ -385,12 +391,27 @@
                     const cols = (line.includes('\t') ? line.split('\t') : line.split(';')).map((v) => v.trim());
                     if (/^(no|nomor)$/i.test(cols[0] || '') || /^nama\s*barang$/i.test(cols[1] || '')) return null;
                     if (/^\d+$/.test(cols[0] || '') && cols.length >= 4) {
-                        return { nama: cols[1] || '', spek: cols[2] || '', qty: parseInt(cols[3], 10) || 1, satuan: cols[4] || '' };
+                        return {
+                            nama: cols[1] || '',
+                            spek: cols[2] || '',
+                            qty: parseInt(cols[3], 10) || 1,
+                            satuan: cols[4] || ''
+                        };
                     }
                     if (cols.length >= 3 && /^\d+$/.test(cols[2] || '')) {
-                        return { nama: cols[0] || '', spek: cols[1] || '', qty: parseInt(cols[2], 10) || 1, satuan: cols[3] || '' };
+                        return {
+                            nama: cols[0] || '',
+                            spek: cols[1] || '',
+                            qty: parseInt(cols[2], 10) || 1,
+                            satuan: cols[3] || ''
+                        };
                     }
-                    return { nama: cols[0] || '', spek: '', qty: parseInt(cols[1], 10) || 1, satuan: cols[2] || '' };
+                    return {
+                        nama: cols[0] || '',
+                        spek: '',
+                        qty: parseInt(cols[1], 10) || 1,
+                        satuan: cols[2] || ''
+                    };
                 })
                 .filter((x) => x && x.nama);
 

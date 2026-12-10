@@ -12,9 +12,9 @@
 
         <!-- Brand -->
         <div class="relative flex items-center gap-3.5">
-            <img src="{{ asset('images/logo-kemnaker.png') }}" alt="Logo KEMNAKER" class="h-12 w-12 shrink-0 object-contain">
+            <img src="{{ asset('images/logo-putih.png') }}" alt="Logo KEMNAKER" class="h-12 w-12 shrink-0 object-contain">
             <div>
-                <p class="text-xl font-bold tracking-tight">GudangHUB</p>
+                <p class="text-xl font-bold tracking-tight">Gudang</p>
                 <p class="text-xs font-medium text-brand-100">BBPVP Semarang</p>
             </div>
         </div>
@@ -24,7 +24,7 @@
             <span class="inline-flex items-center rounded-full bg-amber-300 px-3 py-1 text-lg font-medium text-amber-900 ring-1 ring-amber-300">
                 Sistem Persediaan &amp; Pengeluaran Bahan
             </span>
-            <h1 class="mt-4 text-3xl font-bold leading-snug tracking-tight xl:text-4xl">
+            <h1 class="mt-4 text-3xl text-white font-bold leading-snug tracking-tight xl:text-4xl">
                 Pengelolaan Gudang Pelatihan yang Terstruktur &amp; Terlacak.
             </h1>
             <dl class="mt-8 grid grid-cols-2 gap-4 border-t border-white/15 pt-6 text-sm">
@@ -41,7 +41,7 @@
 
         <!-- Footer Kiri -->
         <p class="relative text-xs text-brand-200/80">
-            &copy; {{ date('Y') }} GudangHUB - Balai Besar Pelatihan Vokasi dan Produktivitas Semarang
+            &copy; {{ date('Y') }} Gudang - Balai Besar Pelatihan Vokasi dan Produktivitas Semarang
         </p>
     </div>
 

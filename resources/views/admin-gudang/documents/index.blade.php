@@ -35,7 +35,7 @@
                     <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                         <div class="h-full rounded-full {{ $spSum['done'] === $spSum['total'] ? 'bg-emerald-500' : 'bg-brand-500' }}" style="width: {{ $spSum['percent'] }}%"></div>
                     </div>
-                    <p class="mt-1.5 text-[11px] text-slate-400">{{ $isSelected ? 'Klik untuk tampilkan semua SP' : 'Klik untuk filter berkas SP ini' }}</p>
+                    <p class="mt-1.5 text-xs text-slate-400">{{ $isSelected ? 'Klik untuk tampilkan semua SP' : 'Klik untuk filter berkas SP ini' }}</p>
                 </a>
             @endforeach
         </div>

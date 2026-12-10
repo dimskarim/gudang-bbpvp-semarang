@@ -10,7 +10,9 @@
     <x-page-header title="Permintaan Barang (Form 3)" description="Ajukan permintaan barang ke gudang berdasarkan rencana pelatihan atau kebutuhan umum. Permintaan tidak langsung memotong stok sampai barang diserahkan pada tahap berikutnya.">
         <x-slot:actions>
             <a href="{{ route('requests.create') }}" class="btn btn-primary">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
                 <span>Ajukan Permintaan</span>
             </a>
         </x-slot:actions>
@@ -19,7 +21,7 @@
     <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
         <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between" data-filter-container="requests-table-body">
             <input id="filter-req-search" data-filter-search type="text" placeholder="Cari kegiatan, pemohon, atau bagian..."
-                   class="w-full rounded-lg border border-slate-200 px-3.5 py-2 text-sm placeholder-slate-400 focus:border-brand-500 focus:outline-none sm:max-w-xs">
+                class="w-full rounded-lg border border-slate-200 px-3.5 py-2 text-sm placeholder-slate-400 focus:border-brand-500 focus:outline-none sm:max-w-xs">
 
             <div class="flex flex-wrap items-center gap-2.5">
                 <select id="filter-req-jenis" data-filter-select class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
@@ -53,28 +55,30 @@
                 </thead>
                 <tbody id="requests-table-body" class="divide-y divide-slate-100">
                     @forelse($requests as $req)
-                        @php
-                            $totReq = (int) ($req->items_sum_requested_qty ?? 0);
-                            $totFul = (int) ($req->items_sum_fulfilled_qty ?? 0);
-                        @endphp
-                        <tr data-filter-row class="hover:bg-slate-50/60">
-                            <td class="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums text-slate-700">{{ $loop->iteration }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $req->request_date->format('d M Y') }}</td>
-                            <td class="px-5 py-3.5">
-                                <a href="{{ route('requests.show', ['code' => $req->code]) }}" class="font-medium text-slate-900 hover:text-brand-600">{{ $req->activity?->nama ?? $req->keperluan }}</a>
-                                <p class="text-xs text-slate-400">{{ $req->jenis === 'pelatihan' ? 'Kegiatan Pelatihan' : 'Keperluan Umum' }} - {{ $req->requester_name }} ({{ $req->bagian }})</p>
-                            </td>
-                            <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-600">{{ $totFul }} / {{ $totReq }} unit ({{ $req->items_count }} item)</td>
-                            <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$req->status" /></td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-right space-x-3">
-                                <a href="{{ route('requests.show', ['code' => $req->code]) }}" class="text-xs font-medium text-slate-600 hover:text-slate-900">Detail</a>
-                                @if(!$isPanitia && in_array($req->status, ['diajukan', 'diproses', 'sebagian'], true))
-                                    <a href="{{ route('issues.create', ['request' => $req->code]) }}" class="text-xs font-medium text-brand-600 hover:underline">Keluarkan</a>
-                                @endif
-                            </td>
-                        </tr>
+                    @php
+                    $totReq = (int) ($req->items_sum_requested_qty ?? 0);
+                    $totFul = (int) ($req->items_sum_fulfilled_qty ?? 0);
+                    @endphp
+                    <tr data-filter-row class="hover:bg-slate-50/60">
+                        <td class="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums text-slate-700">{{ $loop->iteration }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $req->request_date->format('d M Y') }}</td>
+                        <td class="px-5 py-3.5">
+                            <a href="{{ route('requests.show', ['code' => $req->code]) }}" class="font-medium text-slate-900 hover:text-brand-600">{{ $req->activity?->nama ?? $req->keperluan }}</a>
+                            <p class="text-xs text-slate-400">{{ $req->jenis === 'pelatihan' ? 'Kegiatan Pelatihan' : 'Keperluan Umum' }} - {{ $req->requester_name }} ({{ $req->bagian }})</p>
+                        </td>
+                        <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-600">{{ $totFul }} / {{ $totReq }} unit ({{ $req->items_count }} item)</td>
+                        <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$req->status" /></td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-right space-x-3">
+                            <a href="{{ route('requests.show', ['code' => $req->code]) }}" class="text-xs font-medium text-slate-600 hover:text-slate-900">Detail</a>
+                            @if(!$isPanitia && in_array($req->status, ['diajukan', 'diproses', 'sebagian'], true))
+                            <a href="{{ route('issues.create', ['request' => $req->code]) }}" class="text-xs font-medium text-brand-600 hover:underline">Keluarkan</a>
+                            @endif
+                        </td>
+                    </tr>
                     @empty
-                        <tr><td colspan="6" class="px-5 py-8 text-center text-slate-400">Belum ada permintaan barang.</td></tr>
+                    <tr>
+                        <td colspan="6" class="px-5 py-8 text-center text-slate-400">Belum ada permintaan barang.</td>
+                    </tr>
                     @endforelse
                     <tr data-filter-empty class="hidden">
                         <td colspan="6" class="px-5 py-8 text-center text-sm text-slate-400">Tidak ada permintaan yang sesuai filter.</td>

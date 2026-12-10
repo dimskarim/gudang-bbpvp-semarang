@@ -32,9 +32,9 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
     <!-- Brand Header -->
     <div class="flex h-16 shrink-0 items-center justify-between border-b border-white/15 bg-brand-900/20 px-5">
         <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-            <img src="{{ asset('images/logo-kemnaker.png') }}" alt="Logo KEMNAKER" class="h-9 w-9 shrink-0 object-contain drop-shadow-sm">
+            <img src="{{ asset('images/logo-putih.png') }}" alt="Logo KEMNAKER" class="h-9 w-9 shrink-0 object-contain drop-shadow-sm">
             <div>
-                <span class="block text-sm font-bold tracking-tight text-white">GudangHUB</span>
+                <span class="block text-sm font-bold tracking-tight text-white">Gudang</span>
                 <span class="block text-xs text-sky-200">BBPVP Semarang</span>
             </div>
         </a>
