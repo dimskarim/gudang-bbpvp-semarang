@@ -40,11 +40,11 @@ class RolePermission extends Model
         if (self::$cachedMatrix === null) {
             try {
                 if (!Schema::hasTable('role_permissions')) {
-                    return $col !== 'panitia' || in_array($moduleKey, ['requests', 'training_materials'], true);
+                    return $col !== 'panitia' || $moduleKey === 'requests';
                 }
                 self::$cachedMatrix = self::all()->keyBy('module_key')->all();
             } catch (\Throwable) {
-                return $col !== 'panitia' || in_array($moduleKey, ['requests', 'training_materials'], true);
+                return $col !== 'panitia' || $moduleKey === 'requests';
             }
         }
 

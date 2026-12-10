@@ -21,7 +21,13 @@ class TrainingMaterialController extends Controller
 
     public function index(Request $request)
     {
-        $activities = Activity::orderBy('id')->get();
+        $activities = Activity::withCount('materials')
+            ->withSum('materials', 'planned_qty')
+            ->withSum('materials', 'used_qty')
+            ->withMax('materials', 'recorded_at')
+            ->orderByDesc('id')
+            ->get();
+
         $selectedCode = $request->query('activity', $activities->first()?->kode ?? 'KEG-LSP-2026');
         $selectedActivity = $activities->firstWhere('kode', $selectedCode) ?? $activities->first();
 
@@ -43,11 +49,35 @@ class TrainingMaterialController extends Controller
         ));
     }
 
+    public function show(string $code)
+    {
+        $activity = Activity::where('kode', $code)->firstOrFail();
+        $activities = Activity::orderBy('nama')->get();
+        $materials = ActivityMaterial::with(['item.unit', 'activity'])
+            ->where('activity_id', $activity->id)
+            ->orderBy('id')
+            ->get();
+
+        $allItems = Item::with('unit')->where('status', 'aktif')->orderBy('nama')->get();
+        $kajurs = Employee::where('peran', 'like', '%Kajur%')->orderBy('nama')->get();
+        $bmnOperators = Employee::where('peran', 'like', '%BMN%')->orderBy('nama')->get();
+
+        return view('pegawai.bahan-pelatihan.detail', compact(
+            'activity',
+            'activities',
+            'materials',
+            'allItems',
+            'kajurs',
+            'bmnOperators'
+        ));
+    }
+
     public function storePlan(Request $request)
     {
         if ($request->has('items') && is_array($request->input('items'))) {
             $data = $request->validate([
-                'activity_id' => ['required', 'exists:activities,id'],
+                'activity_id' => ['nullable', 'exists:activities,id'],
+                'kegiatan_nama' => ['required_without:activity_id', 'nullable', 'string', 'max:255'],
                 'recorded_at' => ['nullable', 'date'],
                 'items' => ['required', 'array', 'min:1'],
                 'items.*.item_id' => ['nullable'],
@@ -58,7 +88,13 @@ class TrainingMaterialController extends Controller
                 'items.*.ket' => ['nullable', 'string', 'max:255'],
             ]);
 
-            $activity = Activity::findOrFail($data['activity_id']);
+            $activity = $this->warehouse->resolveActivity(
+                !empty($data['activity_id']) ? (int) $data['activity_id'] : null,
+                $data['kegiatan_nama'] ?? null
+            );
+            if (!$activity) {
+                return back()->withErrors(['kegiatan_nama' => 'Nama kegiatan pelatihan wajib diisi.'])->withInput();
+            }
             $savedCount = DB::transaction(function () use ($data, $activity) {
                 $count = 0;
                 foreach ($data['items'] as $row) {
@@ -105,20 +141,29 @@ class TrainingMaterialController extends Controller
             );
 
             return redirect()
-                ->route('training-materials.index', ['activity' => $activity->kode])
+                ->route('training-materials.show', ['code' => $activity->kode])
                 ->with('success', $savedCount . ' item rencana kebutuhan bahan (Form 1) disimpan.');
         }
 
         $data = $request->validate([
-            'activity_id' => ['required', 'exists:activities,id'],
+            'activity_id' => ['nullable', 'exists:activities,id'],
+            'kegiatan_nama' => ['required_without:activity_id', 'nullable', 'string', 'max:255'],
             'item_id' => ['required', 'exists:items,id'],
             'planned_qty' => ['required', 'integer', 'min:1'],
             'recorded_at' => ['nullable', 'date'],
             'ket' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $activity = $this->warehouse->resolveActivity(
+            !empty($data['activity_id']) ? (int) $data['activity_id'] : null,
+            $data['kegiatan_nama'] ?? null
+        );
+        if (!$activity) {
+            return back()->withErrors(['kegiatan_nama' => 'Nama kegiatan pelatihan wajib diisi.'])->withInput();
+        }
+
         $material = ActivityMaterial::updateOrCreate(
-            ['activity_id' => $data['activity_id'], 'item_id' => $data['item_id']],
+            ['activity_id' => $activity->id, 'item_id' => $data['item_id']],
             [
                 'planned_qty' => $data['planned_qty'],
                 'recorded_at' => $data['recorded_at'] ?? now()->toDateString(),
@@ -126,7 +171,6 @@ class TrainingMaterialController extends Controller
             ]
         );
 
-        $activity = Activity::find($data['activity_id']);
         $item = Item::find($data['item_id']);
         $this->warehouse->log(
             'Kegiatan & Bahan',
@@ -135,7 +179,7 @@ class TrainingMaterialController extends Controller
         );
 
         return redirect()
-            ->route('training-materials.index', ['activity' => $activity?->kode])
+            ->route('training-materials.show', ['code' => $activity->kode])
             ->with('success', 'Rencana kebutuhan bahan (Form 1) disimpan (stok gudang tidak berkurang).');
     }
 
@@ -153,7 +197,13 @@ class TrainingMaterialController extends Controller
                 'items.*.sisa_usang' => ['required', 'integer', 'min:0'],
             ]);
 
-            $activity = Activity::findOrFail($data['activity_id']);
+            $activity = $this->warehouse->resolveActivity(
+                !empty($data['activity_id']) ? (int) $data['activity_id'] : null,
+                $data['kegiatan_nama'] ?? null
+            );
+            if (!$activity) {
+                return back()->withErrors(['kegiatan_nama' => 'Nama kegiatan pelatihan wajib diisi.'])->withInput();
+            }
             DB::transaction(function () use ($data, $activity) {
                 foreach ($data['items'] as $row) {
                     $material = ActivityMaterial::firstOrCreate(
@@ -178,7 +228,7 @@ class TrainingMaterialController extends Controller
             );
 
             return redirect()
-                ->route('training-materials.index', ['activity' => $activity->kode])
+                ->route('training-materials.show', ['code' => $activity->kode])
                 ->with('success', 'Laporan sisa bahan (Form 4) untuk ' . count($data['items']) . ' barang berhasil dicatat.');
         }
 
@@ -218,7 +268,7 @@ class TrainingMaterialController extends Controller
         );
 
         return redirect()
-            ->route('training-materials.index', ['activity' => $activity?->kode])
+            ->route('training-materials.show', ['code' => $activity->kode])
             ->with('success', 'Laporan sisa bahan (Form 4) berhasil dicatat.');
     }
 

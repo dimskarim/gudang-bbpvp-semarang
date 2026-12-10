@@ -76,7 +76,8 @@ class IssueController extends Controller
         $data = $request->validate([
             'issue_date' => ['required', 'date'],
             'material_request_id' => ['required', 'exists:material_requests,id'],
-            'location_id' => ['required', 'exists:locations,id'],
+            'location_id' => ['nullable', 'exists:locations,id'],
+            'lokasi_nama' => ['nullable', 'string', 'max:255'],
             'pihak_kedua_id' => ['nullable', 'exists:employees,id'],
             'pihak_kedua_nama' => ['required_without:pihak_kedua_id', 'nullable', 'string', 'max:255'],
             'pihak_pertama_id' => ['nullable', 'exists:employees,id'],
@@ -94,6 +95,12 @@ class IssueController extends Controller
         if ($nonZeroRows->isEmpty()) {
             return back()->withErrors(['items' => 'Minimal satu barang harus memiliki jumlah diambil lebih dari 0.'])->withInput();
         }
+
+        $resolvedLocation = $this->warehouse->resolveLocation(
+            !empty($data['location_id']) ? (int) $data['location_id'] : null,
+            $data['lokasi_nama'] ?? null
+        );
+        $data['location_id'] = $resolvedLocation->id;
 
         try {
             $issue = DB::transaction(function () use ($data, $nonZeroRows, $request) {

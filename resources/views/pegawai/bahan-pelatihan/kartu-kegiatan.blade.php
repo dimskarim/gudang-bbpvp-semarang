@@ -7,7 +7,7 @@
 <div class="space-y-6">
     <x-page-header title="Kartu Bahan Kegiatan (Form 2 &amp; Form 4) - {{ $activity->kode }}" description="Pantau rencana kebutuhan, barang masuk/keluar (Form 2), serta sisa bahan kegiatan kondisi Baik/Rusak/Usang (Form 4).">
         <x-slot:actions>
-            <a href="{{ route('training-materials.index', ['activity' => $activity->kode]) }}" class="btn btn-secondary print:hidden">
+            <a href="{{ route('training-materials.show', ['code' => $activity->kode]) }}" class="btn btn-secondary print:hidden">
                 <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
                 <span>Kembali</span>
             </a>

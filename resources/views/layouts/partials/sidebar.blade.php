@@ -152,8 +152,6 @@ return $active ? 'text-brand-600' : 'text-sky-200/80';
                 ['route' => 'master.categories-units', 'label' => 'Kategori & Satuan'],
                 ['route' => 'master.suppliers', 'label' => 'Penyedia / Supplier'],
                 ['route' => 'master.employees', 'label' => 'Pegawai'],
-                ['route' => 'master.locations', 'label' => 'Lokasi Gudang'],
-                ['route' => 'master.activities', 'label' => 'Kegiatan Pelatihan'],
                 ] as $masterItem)
                 @php $active = request()->routeIs($masterItem['route']); @endphp
                 <li>

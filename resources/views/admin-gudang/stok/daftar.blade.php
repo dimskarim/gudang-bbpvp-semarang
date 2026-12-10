@@ -81,7 +81,13 @@
         <x-alert type="info">Dipakai saat pertama kali memasukkan jumlah stok fisik yang sudah ada di gudang.</x-alert>
         <div><label class="block text-xs font-medium text-slate-700">Pilih Barang *</label><select name="item_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">@foreach($allItems as $it)<option value="{{ $it->id }}">{{ $it->nama }} ({{ $it->spek }}, {{ $it->unit?->simbol }})</option>@endforeach</select></div>
         <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-xs font-medium text-slate-700">Lokasi Gudang *</label><select name="location_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">@foreach($locations as $loc)<option value="{{ $loc->id }}">{{ $loc->nama }}</option>@endforeach</select></div>
+            <div>
+                <label class="block text-xs font-medium text-slate-700">Lokasi Gudang *</label>
+                <input name="lokasi_nama" type="text" list="lokasi-list-stok" required
+                    value="{{ $locations->first()?->nama ?? 'Gudang Utama BBPVP' }}"
+                    placeholder="Ketik lokasi gudang"
+                    class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            </div>
             <div><label class="block text-xs font-medium text-slate-700">Jumlah Stok Awal *</label><input name="qty" type="number" min="1" value="1" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         </div>
         <div class="flex justify-end gap-2">
@@ -97,7 +103,13 @@
         <p class="text-xs text-slate-500">Gunakan form ini jika jumlah fisik di rak berbeda dengan catatan sistem (stok dicegah agar tidak minus).</p>
         <div><label class="block text-xs font-medium text-slate-700">Pilih Barang *</label><select name="item_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">@foreach($allItems as $it)<option value="{{ $it->id }}">{{ $it->nama }} ({{ $it->spek }}, {{ $it->unit?->simbol }})</option>@endforeach</select></div>
         <div class="grid grid-cols-3 gap-3">
-            <div><label class="block text-xs font-medium text-slate-700">Lokasi *</label><select name="location_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">@foreach($locations as $loc)<option value="{{ $loc->id }}">{{ $loc->nama }}</option>@endforeach</select></div>
+            <div>
+                <label class="block text-xs font-medium text-slate-700">Lokasi *</label>
+                <input name="lokasi_nama" type="text" list="lokasi-list-stok" required
+                    value="{{ $locations->first()?->nama ?? 'Gudang Utama BBPVP' }}"
+                    placeholder="Ketik lokasi gudang"
+                    class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            </div>
             <div><label class="block text-xs font-medium text-slate-700">Jenis Perubahan *</label><select name="direction" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                     <option value="add">Tambah Stok (+)</option>
                     <option value="sub">Kurangi Stok (-)</option>
@@ -111,4 +123,8 @@
         </div>
     </form>
 </x-modal>
+
+<datalist id="lokasi-list-stok">
+    @foreach($locations as $loc)<option value="{{ $loc->nama }}">@endforeach
+</datalist>
 @endsection

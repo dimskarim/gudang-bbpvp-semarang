@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Activity;
 use App\Models\Category;
 use App\Models\Employee;
 use App\Models\Item;
@@ -38,8 +37,14 @@ class MasterDataController extends Controller
             'category_id' => ['required', 'exists:categories,id'],
             'unit_id' => ['required', 'exists:units,id'],
             'location_id' => ['nullable', 'exists:locations,id'],
+            'lokasi_nama' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:aktif,nonaktif'],
         ]);
+
+        if (empty($data['location_id']) && !empty($data['lokasi_nama'])) {
+            $data['location_id'] = $this->warehouse->resolveLocation(null, $data['lokasi_nama'])->id;
+        }
+        unset($data['lokasi_nama']);
 
         $item = Item::create($data);
         $this->warehouse->log('Data Master', 'Tambah Barang', 'Menambahkan barang ' . $item->kode . ' (' . $item->nama . ')', null, $item->toArray());
@@ -56,8 +61,14 @@ class MasterDataController extends Controller
             'category_id' => ['required', 'exists:categories,id'],
             'unit_id' => ['required', 'exists:units,id'],
             'location_id' => ['nullable', 'exists:locations,id'],
+            'lokasi_nama' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:aktif,nonaktif'],
         ]);
+
+        if (!empty($data['lokasi_nama'])) {
+            $data['location_id'] = $this->warehouse->resolveLocation(null, $data['lokasi_nama'])->id;
+        }
+        unset($data['lokasi_nama']);
 
         $before = $item->toArray();
         $item->update($data);
@@ -232,93 +243,5 @@ class MasterDataController extends Controller
         $this->warehouse->log('Data Master', 'Ubah Pegawai', 'Memperbarui pegawai ' . $employee->nama);
 
         return back()->with('success', 'Data pegawai ' . $employee->nama . ' berhasil diperbarui.');
-    }
-
-    // --- Lokasi Gudang ---
-    public function locations()
-    {
-        $locations = Location::orderBy('kode')->get();
-
-        return view('admin-gudang.master.lokasi.daftar', compact('locations'));
-    }
-
-    public function storeLocation(Request $request)
-    {
-        $data = $request->validate([
-            'kode' => ['required', 'string', 'max:50', 'unique:locations,kode'],
-            'nama' => ['required', 'string', 'max:255'],
-            'deskripsi' => ['nullable', 'string'],
-            'area' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', 'in:aktif,nonaktif'],
-        ]);
-        $loc = Location::create($data);
-        $this->warehouse->log('Data Master', 'Tambah Lokasi', 'Menambahkan lokasi ' . $loc->nama);
-
-        return back()->with('success', 'Lokasi gudang ' . $loc->nama . ' berhasil disimpan.');
-    }
-
-    public function updateLocation(Request $request, Location $location)
-    {
-        $data = $request->validate([
-            'kode' => ['required', 'string', 'max:50', 'unique:locations,kode,' . $location->id],
-            'nama' => ['required', 'string', 'max:255'],
-            'deskripsi' => ['nullable', 'string'],
-            'area' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', 'in:aktif,nonaktif'],
-        ]);
-        $location->update($data);
-        $this->warehouse->log('Data Master', 'Ubah Lokasi', 'Memperbarui lokasi ' . $location->nama);
-
-        return back()->with('success', 'Lokasi gudang ' . $location->nama . ' berhasil diperbarui.');
-    }
-
-    // --- Kegiatan Pelatihan ---
-    public function activities()
-    {
-        $activities = Activity::orderBy('id')->get();
-        $kajurs = Employee::where('status', 'aktif')
-            ->where(fn ($q) => $q->where('peran', 'like', '%Kajur%')->orWhere('jabatan', 'like', '%Instruktur%'))
-            ->orderBy('nama')
-            ->get();
-
-        return view('admin-gudang.master.kegiatan.daftar', compact('activities', 'kajurs'));
-    }
-
-    public function storeActivity(Request $request)
-    {
-        $data = $request->validate([
-            'kode' => ['required', 'string', 'max:60', 'unique:activities,kode'],
-            'nama' => ['required', 'string', 'max:255'],
-            'jenis' => ['nullable', 'string', 'max:100'],
-            'kejuruan' => ['nullable', 'string', 'max:80'],
-            'tgl' => ['nullable', 'string', 'max:100'],
-            'lokasi' => ['nullable', 'string', 'max:255'],
-            'pj' => ['nullable', 'string', 'max:255'],
-            'nomor_sp' => ['nullable', 'string', 'max:100'],
-            'status' => ['required', 'in:rencana,berjalan,selesai'],
-        ]);
-        $act = Activity::create($data);
-        $this->warehouse->log('Data Master', 'Tambah Kegiatan', 'Menambahkan kegiatan ' . $act->nama);
-
-        return back()->with('success', 'Kegiatan pelatihan ' . $act->nama . ' berhasil disimpan.');
-    }
-
-    public function updateActivity(Request $request, Activity $activity)
-    {
-        $data = $request->validate([
-            'kode' => ['required', 'string', 'max:60', 'unique:activities,kode,' . $activity->id],
-            'nama' => ['required', 'string', 'max:255'],
-            'jenis' => ['nullable', 'string', 'max:100'],
-            'kejuruan' => ['nullable', 'string', 'max:80'],
-            'tgl' => ['nullable', 'string', 'max:100'],
-            'lokasi' => ['nullable', 'string', 'max:255'],
-            'pj' => ['nullable', 'string', 'max:255'],
-            'nomor_sp' => ['nullable', 'string', 'max:100'],
-            'status' => ['required', 'in:rencana,berjalan,selesai'],
-        ]);
-        $activity->update($data);
-        $this->warehouse->log('Data Master', 'Ubah Kegiatan', 'Memperbarui kegiatan ' . $activity->nama);
-
-        return back()->with('success', 'Kegiatan pelatihan ' . $activity->nama . ' berhasil diperbarui.');
     }
 }

@@ -62,7 +62,7 @@ class RequestController extends Controller
         $spPackages = $spReceiptsAll->groupBy('nomor_sp')->map(function ($group) {
             return $group->flatMap->items
                 ->groupBy('item_id')
-                ->map(fn ($rows, $itemId) => [
+                ->map(fn($rows, $itemId) => [
                     'item_id' => (int) $itemId,
                     'qty' => max(1, (int) $rows->sum('qty')),
                     'ket' => 'Paket SP (' . ($group->first()?->pekerjaan ?? 'Pengadaan') . ')',
@@ -83,7 +83,6 @@ class RequestController extends Controller
         });
 
         $kajurs = Employee::where('status', 'aktif')
-            ->where(fn($q) => $q->where('peran', 'like', '%Kajur%')->orWhere('jabatan', 'like', '%Instruktur%'))
             ->orderBy('nama')
             ->get();
 
@@ -96,13 +95,17 @@ class RequestController extends Controller
             'request_date' => ['required', 'date'],
             'jenis' => ['required', 'in:pelatihan,umum'],
             'activity_id' => ['nullable', 'exists:activities,id'],
+            'kegiatan_nama' => ['nullable', 'string', 'max:255'],
             'nomor_sp' => ['nullable', 'string', 'max:100'],
             'requester_name' => ['required', 'string', 'max:255'],
             'bagian' => ['required', 'string', 'max:100'],
             'keperluan' => ['required', 'string', 'max:500'],
             'submit_action' => ['nullable', 'in:draft,submit'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.item_id' => ['required', 'exists:items,id'],
+            'items.*.item_id' => ['nullable', 'exists:items,id'],
+            'items.*.item_name' => ['required_without:items.*.item_id', 'nullable', 'string', 'max:255'],
+            'items.*.spek' => ['nullable', 'string', 'max:255'],
+            'items.*.satuan' => ['nullable', 'string', 'max:50'],
             'items.*.requested_qty' => ['required', 'integer', 'min:1'],
             'items.*.ket' => ['nullable', 'string', 'max:255'],
         ]);
@@ -111,7 +114,15 @@ class RequestController extends Controller
 
         $matRequest = DB::transaction(function () use ($data, $status, $request) {
             $code = $this->warehouse->nextCode(MaterialRequest::class, 'REQ');
-            $activity = !empty($data['activity_id']) ? Activity::find($data['activity_id']) : null;
+            $activity = $data['jenis'] === 'pelatihan'
+                ? $this->warehouse->resolveActivity(
+                    !empty($data['activity_id']) ? (int) $data['activity_id'] : null,
+                    $data['kegiatan_nama'] ?? null,
+                    $data['bagian'] ?? null,
+                    $data['nomor_sp'] ?? null,
+                    $data['requester_name'] ?? null
+                )
+                : null;
             $nomorSp = !empty($data['nomor_sp']) ? trim($data['nomor_sp']) : $activity?->nomor_sp;
 
             $matRequest = MaterialRequest::create([
@@ -136,9 +147,17 @@ class RequestController extends Controller
             }
 
             foreach ($data['items'] as $row) {
+                $itemId = !empty($row['item_id'])
+                    ? (int) $row['item_id']
+                    : $this->warehouse->findOrCreateItem(
+                        (string) $row['item_name'],
+                        $row['spek'] ?? null,
+                        $row['satuan'] ?? null
+                    )->id;
+
                 MaterialRequestItem::create([
                     'material_request_id' => $matRequest->id,
-                    'item_id' => $row['item_id'],
+                    'item_id' => $itemId,
                     'requested_qty' => $row['requested_qty'],
                     'fulfilled_qty' => 0,
                     'ket' => $row['ket'] ?? null,

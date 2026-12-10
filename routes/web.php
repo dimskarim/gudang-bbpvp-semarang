@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
     // Kegiatan Pelatihan & Rencana Bahan (mengikuti matriks izin training_materials)
     Route::prefix('kegiatan-bahan')->name('training-materials.')->middleware('perm:training_materials')->group(function () {
         Route::get('/', [TrainingMaterialController::class, 'index'])->name('index');
+        Route::get('/detail/{code}', [TrainingMaterialController::class, 'show'])->name('show');
         Route::post('/rencana', [TrainingMaterialController::class, 'storePlan'])->name('store-plan');
         Route::post('/sisa', [TrainingMaterialController::class, 'storeRemaining'])->name('store-remaining');
         Route::get('/kartu-kegiatan/{code?}', [TrainingMaterialController::class, 'cardActivity'])->name('card-activity');
@@ -66,14 +67,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/pegawai', [MasterDataController::class, 'employees'])->name('employees');
         Route::post('/pegawai', [MasterDataController::class, 'storeEmployee'])->name('employees.store');
         Route::put('/pegawai/{employee}', [MasterDataController::class, 'updateEmployee'])->name('employees.update');
-
-        Route::get('/lokasi-gudang', [MasterDataController::class, 'locations'])->name('locations');
-        Route::post('/lokasi-gudang', [MasterDataController::class, 'storeLocation'])->name('locations.store');
-        Route::put('/lokasi-gudang/{location}', [MasterDataController::class, 'updateLocation'])->name('locations.update');
-
-        Route::get('/kegiatan-pelatihan', [MasterDataController::class, 'activities'])->name('activities');
-        Route::post('/kegiatan-pelatihan', [MasterDataController::class, 'storeActivity'])->name('activities.store');
-        Route::put('/kegiatan-pelatihan/{activity}', [MasterDataController::class, 'updateActivity'])->name('activities.update');
     });
 
     // Barang Masuk (mengikuti matriks izin receipts)

@@ -319,7 +319,7 @@ class DatabaseSeeder extends Seeder
             ['module_key' => 'admin', 'module_label' => 'Kelola Akun, Hak Akses & Catatan Aktivitas', 'super_admin' => true, 'admin_gudang' => false, 'panitia' => false],
             ['module_key' => 'master', 'module_label' => 'Kelola Data Master (Barang, Penyedia, Kegiatan)', 'super_admin' => true, 'admin_gudang' => true, 'panitia' => false],
             ['module_key' => 'receipts', 'module_label' => 'Catat Barang Masuk & Masukkan ke Stok', 'super_admin' => true, 'admin_gudang' => true, 'panitia' => false],
-            ['module_key' => 'training_materials', 'module_label' => 'Atur Rencana Bahan (Form 1) & Sisa Bahan (Form 4)', 'super_admin' => true, 'admin_gudang' => true, 'panitia' => true],
+            ['module_key' => 'training_materials', 'module_label' => 'Atur Rencana Bahan (Form 1) & Sisa Bahan (Form 4)', 'super_admin' => true, 'admin_gudang' => true, 'panitia' => false],
             ['module_key' => 'requests', 'module_label' => 'Ajukan & Pantau Permintaan Barang Miliknya', 'super_admin' => true, 'admin_gudang' => true, 'panitia' => true],
             ['module_key' => 'issues', 'module_label' => 'Proses Pengambilan & Pengurangan Stok', 'super_admin' => true, 'admin_gudang' => true, 'panitia' => false],
             ['module_key' => 'documents_reports', 'module_label' => 'Kelola Dokumen & Cetak Laporan', 'super_admin' => true, 'admin_gudang' => true, 'panitia' => false],

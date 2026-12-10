@@ -56,7 +56,8 @@ class ReceiptController extends Controller
             'receipt_date' => ['required', 'date'],
             'pekerjaan' => ['required', 'string', 'max:255'],
             'supplier_id' => ['required', 'exists:suppliers,id'],
-            'location_id' => ['required', 'exists:locations,id'],
+            'location_id' => ['nullable', 'exists:locations,id'],
+            'lokasi_nama' => ['nullable', 'string', 'max:255'],
             'bagian' => ['nullable', 'string', 'max:120'],
             'receiver_name' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string'],
@@ -84,6 +85,11 @@ class ReceiptController extends Controller
         }
 
         $status = ($data['submit_action'] ?? 'post') === 'draft' ? 'draft' : 'diposting';
+        $resolvedLocation = $this->warehouse->resolveLocation(
+            !empty($data['location_id']) ? (int) $data['location_id'] : null,
+            $data['lokasi_nama'] ?? null
+        );
+        $data['location_id'] = $resolvedLocation->id;
 
         $receipt = DB::transaction(function () use ($data, $status, $request) {
             $code = $this->warehouse->nextCode(Receipt::class, 'RCV');

@@ -42,11 +42,15 @@
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600">Lokasi Gudang Pengeluaran *</label>
-                    <select name="location_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <input type="text" name="lokasi_nama" list="lokasi-list-issue" required
+                        value="{{ old('lokasi_nama', $locations->first()?->nama ?? 'Gudang Utama BBPVP') }}"
+                        placeholder="Ketik nama lokasi gudang"
+                        class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                    <datalist id="lokasi-list-issue">
                         @foreach($locations as $loc)
-                            <option value="{{ $loc->id }}">{{ $loc->nama }}</option>
+                            <option value="{{ $loc->nama }}">
                         @endforeach
-                    </select>
+                    </datalist>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600">PIHAK KEDUA (Petugas Gudang / PPK) *</label>

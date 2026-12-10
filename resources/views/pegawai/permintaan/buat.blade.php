@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl space-y-6">
-    <x-page-header title="Ajukan Permintaan Barang" description="Isi daftar barang yang dibutuhkan dan cek langsung stok yang tersedia di gudang.">
+    <x-page-header title="Ajukan Permintaan Barang">
         <x-slot:actions>
             <a href="{{ route('requests.index') }}" class="btn btn-secondary">
                 <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -16,60 +16,101 @@
         </x-slot:actions>
     </x-page-header>
 
-    <form method="POST" action="{{ route('requests.store') }}" class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
+    <form method="POST" action="{{ route('requests.store') }}" class="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
         @csrf
-        <!-- Bagian 1: Informasi Pemohon -->
-        <div class="p-6 space-y-4">
-            <h3 class="text-sm font-semibold text-slate-900">Informasi Pemohon &amp; Keperluan</h3>
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Bagian 1: Informasi Pemohon & Keperluan -->
+        <div class="border-b border-blue-100/80 bg-gradient-to-r from-brand-50/70 via-white to-white px-6 py-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-brand-600 text-xs font-bold text-white shadow-sm shadow-brand-600/20">1</span>
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-900">Informasi Pemohon &amp; Keperluan</h3>
+                        <p class="text-xs text-slate-500">Lengkapi formulir pengajuan.</p>
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200/80 bg-white px-3 py-1 text-xs font-semibold tabular-nums text-brand-700">
+                    <span class="text-slate-400 font-medium">No:</span> {{ $nextCode }}
+                </span>
+            </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+            @php
+            $inputClass = 'mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15';
+            $pemohonNames = collect(['Nur Tri Anggraini, S.Pd.'])
+            ->merge($kajurs->pluck('nama'))
+            ->filter()
+            ->unique()
+            ->values();
+            @endphp
+
+            <div class="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <div>
-                    <label class="block text-xs font-medium text-slate-600">Nomor Permintaan</label>
-                    <input type="text" value="{{ $nextCode }}" readonly class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm tabular-nums text-slate-600">
+                    <label class="block text-xs font-semibold text-slate-600">Nomor Permintaan</label>
+                    <input type="text" value="{{ $nextCode }}" readonly
+                        class="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50/90 px-3.5 py-2.5 text-sm font-semibold tabular-nums text-slate-600 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-600">Tanggal Permintaan *</label>
-                    <input name="request_date" type="date" required value="{{ date('Y-m-d') }}" class="mt-1.5 w-full rounded-lg border border-slate-500 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none text-slate-600">
+                    <label for="request_date" class="block text-xs font-semibold text-slate-600">Tanggal Permintaan <span class="text-rose-500">*</span></label>
+                    <input id="request_date" name="request_date" type="date" required value="{{ old('request_date', date('Y-m-d')) }}" class="{{ $inputClass }}">
                 </div>
+
                 <div>
-                    <label class="block text-xs font-medium text-slate-600">Keperluan Untuk *</label>
-                    <select id="jenis-permintaan" name="jenis" class="mt-1.5 w-full rounded-lg border border-slate-500 px-3 py-2 text-sm text-slate-600">
-                        <option value="pelatihan">Kegiatan Pelatihan</option>
-                        <option value="umum">Keperluan Umum (Non-Pelatihan)</option>
-                    </select>
-                </div>
-                <div id="kegiatan-wrapper">
-                    <label class="block text-xs font-medium text-slate-600">Kegiatan Pelatihan / Program</label>
-                    <select name="activity_id" id="request-activity-select" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        @foreach($activities as $act)
-                        <option value="{{ $act->id }}" data-sp="{{ $act->nomor_sp ?? '' }}" data-bagian="{{ $act->kejuruan ?? '' }}">{{ $act->nama }} ({{ $act->kejuruan }})</option>
+                    <label for="requester_name" class="block text-xs font-semibold text-slate-600">Nama Pemohon <span class="text-rose-500">*</span></label>
+                    <select id="requester_name" name="requester_name"
+                        data-searchable="true"
+                        data-search-placeholder="Cari nama pemohon..."
+                        class="{{ $inputClass }}">
+                        @foreach($pemohonNames as $pemohonNama)
+                        <option value="{{ $pemohonNama }}" @selected(old('requester_name')===$pemohonNama)>{{ $pemohonNama }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-600">Referensi Nomor SP (Opsional)</label>
-                    <select name="nomor_sp" id="request-sp-select" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <label for="bagian_input" class="block text-xs font-semibold text-slate-600">Bagian / Kejuruan <span class="text-rose-500">*</span></label>
+                    <input id="bagian_input" name="bagian" type="text" required value="{{ old('bagian', 'LSP') }}"
+                        placeholder="Misal: LSP, Las, Otomotif, Bagian Umum"
+                        class="{{ $inputClass }}">
+                </div>
+
+                <div>
+                    <label for="jenis-permintaan" class="block text-xs font-semibold text-slate-600">Keperluan Untuk <span class="text-rose-500">*</span></label>
+                    <select id="jenis-permintaan" name="jenis" class="{{ $inputClass }}">
+                        <option value="pelatihan" @selected(old('jenis')==='pelatihan' )>Kegiatan Pelatihan</option>
+                        <option value="umum" @selected(old('jenis')==='umum' )>Keperluan Umum (Non-Pelatihan)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="request-sp-select" class="block text-xs font-semibold text-slate-600">Referensi Nomor SP <span class="font-normal text-slate-400">(Opsional)</span></label>
+                    <select name="nomor_sp" id="request-sp-select"
+                        data-searchable="true"
+                        data-search-placeholder="Cari nomor SP atau pekerjaan..."
+                        class="{{ $inputClass }}">
                         <option value="">Tidak terikat SP tertentu / Stok Umum</option>
                         @foreach($spReceipts as $spRow)
-                        <option value="{{ $spRow->nomor_sp }}" data-bagian="{{ $spRow->bagian }}">{{ $spRow->nomor_sp }} - {{ $spRow->pekerjaan }}</option>
+                        <option value="{{ $spRow->nomor_sp }}" data-bagian="{{ $spRow->bagian }}" @selected(old('nomor_sp')===$spRow->nomor_sp)>{{ $spRow->nomor_sp }} - {{ $spRow->pekerjaan }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-600">Nama Pemohon *</label>
-                    <select name="requester_name" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <option>Nur Tri Anggraini, S.Pd.</option>
-                        @foreach($kajurs as $k)
-                        <option>{{ $k->nama }}</option>
+
+                <div id="kegiatan-wrapper" class="sm:col-span-2">
+                    <label for="request-activity-input" class="block text-xs font-semibold text-slate-600">Kegiatan Pelatihan / Program</label>
+                    <input type="text" name="kegiatan_nama" id="request-activity-input" list="kegiatan-list-request"
+                        value="{{ old('kegiatan_nama', $activities->first()?->nama ?? '') }}"
+                        placeholder="Ketik nama kegiatan pelatihan..."
+                        class="{{ $inputClass }}">
+                    <datalist id="kegiatan-list-request">
+                        @foreach($activities as $act)
+                        <option value="{{ $act->nama }}" data-id="{{ $act->id }}" data-sp="{{ $act->nomor_sp ?? '' }}" data-bagian="{{ $act->kejuruan ?? '' }}"></option>
                         @endforeach
-                    </select>
+                    </datalist>
                 </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-600">Bagian / Kejuruan (BBPVP Semarang) *</label>
-                    <input name="bagian" type="text" required value="LSP" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
-                </div>
-                <div class="sm:col-span-2 lg:col-span-3">
-                    <label class="block text-xs font-medium text-slate-600">Catatan Keperluan *</label>
-                    <input name="keperluan" type="text" required placeholder="Contoh: Pengambilan bahan praktik minggu ke-2" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+
+                <div class="sm:col-span-2">
+                    <label for="keperluan_input" class="block text-xs font-semibold text-slate-600">Catatan Keperluan <span class="text-rose-500">*</span></label>
+                    <input id="keperluan_input" name="keperluan" type="text" required value="{{ old('keperluan') }}"
+                        placeholder="Contoh: Pengambilan bahan praktik minggu ke-2"
+                        class="{{ $inputClass }}">
                 </div>
             </div>
         </div>
@@ -77,7 +118,8 @@
         <!-- Bagian 2: Barang Diminta (Grid Excel) -->
         <div class="border-t border-slate-100 p-6 space-y-4">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
+                <div class="flex items-center gap-2.5">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700">2</span>
                     <h3 class="text-sm font-semibold text-slate-900">Barang yang Diminta</h3>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -89,7 +131,7 @@
                     </button>
                     <button type="button" id="add-request-five-rows" class="btn btn-secondary btn-sm">+5 Baris</button>
                     <button type="button" id="add-request-row" class="btn btn-soft btn-sm">
-                        +1 Baris</span>
+                        <span>+1 Baris</span>
                     </button>
                 </div>
             </div>
@@ -112,27 +154,27 @@
                         data-sp-packages="{{ json_encode($spPackages) }}"
                         data-activity-packages="{{ json_encode($activityPackages) }}"
                         class="divide-y divide-slate-200 bg-white">
-                        @php $firstReqItem = $items->first(); @endphp
                         <tr class="hover:bg-slate-50/50">
                             <td class="req-row-num border-r border-slate-200 bg-slate-50/70 px-2.5 py-2 text-center text-xs font-medium tabular-nums text-slate-500">1</td>
                             <td class="border-r border-slate-200 p-0">
-                                <select data-req-col="item" name="items[0][item_id]" class="w-full px-3 py-2 text-sm text-slate-900">
-                                    @foreach($items as $it)
-                                    <option value="{{ $it->id }}"
-                                        data-nama="{{ $it->nama }}"
-                                        data-spek="{{ $it->spek }}"
-                                        data-satuan="{{ $it->unit?->simbol }}"
-                                        data-stok="{{ $it->available_stock }}">{{ $it->nama }}</option>
-                                    @endforeach
-                                </select>
+                                <input data-req-col="item_id" name="items[0][item_id]" type="hidden" value="">
+                                <input data-req-col="nama" name="items[0][item_name]" type="text" list="request-items-datalist" required
+                                    placeholder="Ketik nama barang..."
+                                    class="w-full border-0 bg-transparent px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:bg-brand-50/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500/30">
                             </td>
-                            <td data-req-col="spek" class="border-r border-slate-200 bg-slate-50/30 px-3 py-2 text-xs text-slate-600">{{ $firstReqItem?->spek ?? '-' }}</td>
-                            <td data-req-col="stok" class="border-r border-slate-200 bg-slate-50/30 px-3 py-2 text-right tabular-nums text-xs font-semibold text-emerald-700">{{ $firstReqItem?->available_stock ?? 0 }}</td>
+                            <td class="border-r border-slate-200 p-0">
+                                <input data-req-col="spek" name="items[0][spek]" type="text" placeholder="Opsional"
+                                    class="w-full border-0 bg-transparent px-3 py-2 text-xs text-slate-700 placeholder-slate-400 focus:bg-brand-50/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500/30">
+                            </td>
+                            <td data-req-col="stok" class="border-r border-slate-200 bg-slate-50/30 px-3 py-2 text-right tabular-nums text-xs font-semibold text-slate-400">-</td>
                             <td class="border-r border-slate-200 p-0">
                                 <input data-req-col="qty" name="items[0][requested_qty]" type="number" min="1" value="1" required
                                     class="w-full border-0 bg-transparent px-3 py-2 text-right text-sm font-medium tabular-nums text-slate-900 focus:bg-brand-50/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500/30">
                             </td>
-                            <td data-req-col="satuan" class="border-r border-slate-200 bg-slate-50/30 px-3 py-2 text-center text-xs text-slate-600">{{ $firstReqItem?->unit?->simbol ?? '-' }}</td>
+                            <td class="border-r border-slate-200 p-0">
+                                <input data-req-col="satuan" name="items[0][satuan]" type="text" placeholder="pcs"
+                                    class="w-full border-0 bg-transparent px-3 py-2 text-center text-xs text-slate-700 placeholder-slate-400 focus:bg-brand-50/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500/30">
+                            </td>
                             <td class="border-r border-slate-200 p-0">
                                 <input data-req-col="ket" name="items[0][ket]" type="text" placeholder="-"
                                     class="w-full border-0 bg-transparent px-3 py-2 text-sm text-slate-700 placeholder-slate-400 focus:bg-brand-50/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500/30">
@@ -146,6 +188,16 @@
                             </td>
                         </tr>
                     </tbody>
+                    <datalist id="request-items-datalist">
+                        @foreach($items as $it)
+                        <option value="{{ $it->nama }}"
+                            data-id="{{ $it->id }}"
+                            data-nama="{{ $it->nama }}"
+                            data-spek="{{ $it->spek }}"
+                            data-satuan="{{ $it->unit?->simbol }}"
+                            data-stok="{{ $it->available_stock }}"></option>
+                        @endforeach
+                    </datalist>
                     <tfoot class="border-t border-slate-300 bg-slate-50 text-xs font-semibold text-slate-700">
                         <tr>
                             <td colspan="4" class="border-r border-slate-200 px-3 py-2 text-right">Total (<span id="req-total-rows">1</span> item)</td>
@@ -209,27 +261,60 @@
         const rowTemplate = tbody.firstElementChild.cloneNode(true);
         const totalRowsEl = document.getElementById('req-total-rows');
         const totalQtyEl = document.getElementById('req-total-qty');
+        const itemDatalist = document.getElementById('request-items-datalist');
+        const catalogOptions = itemDatalist ? Array.from(itemDatalist.options) : [];
 
-        const syncRow = (tr) => {
-            const select = tr.querySelector('[data-req-col="item"]');
-            const spekEl = tr.querySelector('[data-req-col="spek"]');
+        const findCatalogByName = (rawName, rawSpek = '') => {
+            const target = String(rawName || '').trim().toLowerCase();
+            const targetSpek = String(rawSpek || '').trim().toLowerCase();
+            if (!target) return null;
+            return catalogOptions.find((o) => {
+                const n = (o.dataset.nama || o.value || '').trim().toLowerCase();
+                const s = (o.dataset.spek || '').trim().toLowerCase();
+                return n === target && (!targetSpek || s.includes(targetSpek));
+            }) || catalogOptions.find((o) => (o.dataset.nama || o.value || '').trim().toLowerCase() === target) || null;
+        };
+
+        const findCatalogById = (itemId) => {
+            return catalogOptions.find((o) => Number(o.dataset.id) === Number(itemId)) || null;
+        };
+
+        const syncRow = (tr, fillFromCatalog = false) => {
+            const idInput = tr.querySelector('[data-req-col="item_id"]');
+            const namaInput = tr.querySelector('[data-req-col="nama"]');
+            const spekInput = tr.querySelector('[data-req-col="spek"]');
             const stokEl = tr.querySelector('[data-req-col="stok"]');
-            const satuanEl = tr.querySelector('[data-req-col="satuan"]');
+            const satuanInput = tr.querySelector('[data-req-col="satuan"]');
             const qtyInput = tr.querySelector('[data-req-col="qty"]');
-            if (!select) return;
+            if (!namaInput) return;
 
-            const opt = select.options[select.selectedIndex];
-            const spek = opt?.dataset.spek || '-';
-            const satuan = opt?.dataset.satuan || '-';
-            const stok = parseInt(opt?.dataset.stok || '0', 10) || 0;
+            const matched = findCatalogByName(namaInput.value);
+            if (idInput) idInput.value = matched ? (matched.dataset.id || '') : '';
+
+            if (fillFromCatalog && matched) {
+                if (spekInput && (!spekInput.value || spekInput.dataset.autoFilled === '1')) {
+                    spekInput.value = matched.dataset.spek && matched.dataset.spek !== '-' ? matched.dataset.spek : '';
+                    spekInput.dataset.autoFilled = '1';
+                }
+                if (satuanInput && (!satuanInput.value || satuanInput.dataset.autoFilled === '1')) {
+                    satuanInput.value = matched.dataset.satuan || '';
+                    satuanInput.dataset.autoFilled = '1';
+                }
+            }
+
             const qty = parseInt(qtyInput?.value || '0', 10) || 0;
-
-            if (spekEl) spekEl.textContent = spek;
-            if (satuanEl) satuanEl.textContent = satuan;
             if (stokEl) {
-                stokEl.textContent = String(stok);
-                stokEl.classList.toggle('text-emerald-700', qty <= stok);
-                stokEl.classList.toggle('text-amber-600', qty > stok);
+                if (matched) {
+                    const stok = parseInt(matched.dataset.stok || '0', 10) || 0;
+                    stokEl.textContent = String(stok);
+                    stokEl.classList.remove('text-slate-400');
+                    stokEl.classList.toggle('text-emerald-700', qty <= stok);
+                    stokEl.classList.toggle('text-amber-600', qty > stok);
+                } else {
+                    stokEl.textContent = '-';
+                    stokEl.classList.remove('text-emerald-700', 'text-amber-600');
+                    stokEl.classList.add('text-slate-400');
+                }
             }
         };
 
@@ -239,14 +324,20 @@
             rows.forEach((tr, idx) => {
                 const numCell = tr.querySelector('.req-row-num');
                 if (numCell) numCell.textContent = String(idx + 1);
-                const sel = tr.querySelector('[data-req-col="item"]');
+                const idInput = tr.querySelector('[data-req-col="item_id"]');
+                const namaInput = tr.querySelector('[data-req-col="nama"]');
+                const spekInput = tr.querySelector('[data-req-col="spek"]');
+                const satuanInput = tr.querySelector('[data-req-col="satuan"]');
                 const qtyInput = tr.querySelector('[data-req-col="qty"]');
                 const ketInput = tr.querySelector('[data-req-col="ket"]');
-                if (sel) sel.name = `items[${idx}][item_id]`;
+                if (idInput) idInput.name = `items[${idx}][item_id]`;
+                if (namaInput) namaInput.name = `items[${idx}][item_name]`;
+                if (spekInput) spekInput.name = `items[${idx}][spek]`;
+                if (satuanInput) satuanInput.name = `items[${idx}][satuan]`;
                 if (qtyInput) qtyInput.name = `items[${idx}][requested_qty]`;
                 if (ketInput) ketInput.name = `items[${idx}][ket]`;
                 qtySum += parseInt(qtyInput?.value || '0', 10) || 0;
-                syncRow(tr);
+                syncRow(tr, false);
             });
             if (totalRowsEl) totalRowsEl.textContent = String(rows.length);
             if (totalQtyEl) totalQtyEl.textContent = String(qtySum);
@@ -254,26 +345,17 @@
 
         const createRow = () => {
             const clone = rowTemplate.cloneNode(true);
-            clone.querySelectorAll('.costum-select-wrapper').forEach((wrap) => {
-                const select = wrap.querySelector('select');
-                if (select) {
-                    select.classList.remove('hidden');
-                    delete select.dataset.customSelect;
-                    select.selectedIndex = 0;
-                    wrap.replaceWith(select);
-                }
+            clone.querySelectorAll('input').forEach((inp) => {
+                const col = inp.getAttribute('data-req-col');
+                inp.value = col === 'qty' ? '1' : '';
+                delete inp.dataset.autoFilled;
             });
-            const qtyInput = clone.querySelector('[data-req-col="qty"]');
-            if (qtyInput) qtyInput.value = '1';
-            const ketInput = clone.querySelector('[data-req-col="ket"]');
-            if (ketInput) ketInput.value = '';
             return clone;
         };
 
         document.getElementById('add-request-row')?.addEventListener('click', () => {
             const newRow = createRow();
             tbody.appendChild(newRow);
-            window.enhanceSelects?.(newRow);
             updateSummary();
         });
 
@@ -281,7 +363,6 @@
             for (let i = 0; i < 5; i += 1) {
                 const newRow = createRow();
                 tbody.appendChild(newRow);
-                window.enhanceSelects?.(newRow);
             }
             updateSummary();
         });
@@ -298,17 +379,20 @@
             tbody.innerHTML = '';
             packageRows.forEach((pkg) => {
                 const row = createRow();
-                const select = row.querySelector('[data-req-col="item"]');
+                const matched = findCatalogById(pkg.item_id);
+                const idInput = row.querySelector('[data-req-col="item_id"]');
+                const namaInput = row.querySelector('[data-req-col="nama"]');
+                const spekInput = row.querySelector('[data-req-col="spek"]');
+                const satuanInput = row.querySelector('[data-req-col="satuan"]');
                 const qtyInput = row.querySelector('[data-req-col="qty"]');
                 const ketInput = row.querySelector('[data-req-col="ket"]');
-                if (select) {
-                    const idx = Array.from(select.options).findIndex((o) => Number(o.value) === Number(pkg.item_id));
-                    if (idx >= 0) select.selectedIndex = idx;
-                }
+                if (idInput) idInput.value = matched ? (matched.dataset.id || '') : (pkg.item_id || '');
+                if (namaInput) namaInput.value = matched ? (matched.dataset.nama || matched.value) : (pkg.nama || '');
+                if (spekInput && matched) spekInput.value = matched.dataset.spek && matched.dataset.spek !== '-' ? matched.dataset.spek : '';
+                if (satuanInput && matched) satuanInput.value = matched.dataset.satuan || '';
                 if (qtyInput) qtyInput.value = String(Math.max(1, Number(pkg.qty) || 1));
                 if (ketInput && pkg.ket) ketInput.value = pkg.ket;
                 tbody.appendChild(row);
-                window.enhanceSelects?.(row);
             });
             updateSummary();
             if (packageHint) {
@@ -316,12 +400,25 @@
             }
         };
 
-        tbody.addEventListener('change', (e) => {
-            if (e.target.matches('[data-req-col="item"]')) updateSummary();
+        tbody.addEventListener('input', (e) => {
+            const tr = e.target.closest('tr');
+            if (!tr) return;
+            if (e.target.matches('[data-req-col="spek"], [data-req-col="satuan"]')) {
+                delete e.target.dataset.autoFilled;
+            }
+            if (e.target.matches('[data-req-col="nama"]')) {
+                syncRow(tr, true);
+            }
+            if (e.target.matches('[data-req-col="qty"]')) {
+                updateSummary();
+            }
         });
 
-        tbody.addEventListener('input', (e) => {
-            if (e.target.matches('[data-req-col="qty"]')) updateSummary();
+        tbody.addEventListener('change', (e) => {
+            if (e.target.matches('[data-req-col="nama"]')) {
+                const tr = e.target.closest('tr');
+                if (tr) syncRow(tr, true);
+            }
         });
 
         tbody.addEventListener('click', (e) => {
@@ -337,22 +434,6 @@
         const replaceCheck = document.getElementById('req-excel-replace-rows');
         const applyPasteBtn = document.getElementById('apply-req-excel-paste');
 
-        const findBestOptionIndex = (select, rawName, rawSpek = '') => {
-            const targetName = String(rawName || '').trim().toLowerCase();
-            const targetSpek = String(rawSpek || '').trim().toLowerCase();
-            if (!targetName) return 0;
-
-            const opts = Array.from(select.options);
-            let idx = opts.findIndex((o) => {
-                const n = (o.dataset.nama || '').toLowerCase();
-                const s = (o.dataset.spek || '').toLowerCase();
-                return n === targetName && (!targetSpek || s.includes(targetSpek));
-            });
-            if (idx >= 0) return idx;
-            idx = opts.findIndex((o) => (o.dataset.nama || '').toLowerCase().includes(targetName) || targetName.includes((o.dataset.nama || '').toLowerCase()));
-            return idx >= 0 ? idx : 0;
-        };
-
         const parseLines = (raw) => {
             return String(raw || '')
                 .split(/\r?\n/)
@@ -367,6 +448,7 @@
                             name: c[1] || '',
                             spek: c[2] || '',
                             qty: parseInt(c[3], 10) || 1,
+                            satuan: c[4] || '',
                             ket: c[5] || ''
                         };
                     }
@@ -375,6 +457,7 @@
                             name: c[0] || '',
                             spek: c[1] || '',
                             qty: parseInt(c[2], 10) || 1,
+                            satuan: c[3] || '',
                             ket: c[4] || ''
                         };
                     }
@@ -382,6 +465,7 @@
                         name: c[0] || '',
                         spek: '',
                         qty: parseInt(c[1], 10) || 1,
+                        satuan: '',
                         ket: c[2] || ''
                     };
                 })
@@ -395,11 +479,17 @@
             }
         });
 
-        const actSelect = document.getElementById('request-activity-select');
+        const actInput = document.getElementById('request-activity-input');
+        const actDatalist = document.getElementById('kegiatan-list-request');
+        const findActivityOption = (val) => {
+            const target = String(val || '').trim().toLowerCase();
+            if (!target || !actDatalist) return null;
+            return Array.from(actDatalist.options).find((o) => o.value.trim().toLowerCase() === target) || null;
+        };
         const spSelect = document.getElementById('request-sp-select');
         const bagianInput = document.querySelector('input[name="bagian"]');
-        actSelect?.addEventListener('change', () => {
-            const opt = actSelect.options[actSelect.selectedIndex];
+        actInput?.addEventListener('change', () => {
+            const opt = findActivityOption(actInput.value);
             const sp = opt?.dataset.sp || '';
             const bag = opt?.dataset.bagian || '';
             if (bagianInput && bag) bagianInput.value = bag;
@@ -432,9 +522,10 @@
         });
 
         document.getElementById('load-activity-package-btn')?.addEventListener('click', () => {
-            const actId = actSelect?.value || '';
-            const actName = actSelect?.options[actSelect.selectedIndex]?.textContent?.trim() || 'Kegiatan';
-            loadPackageRows(actPackages[actId] || [], `Rencana Form 1 (${actName})`);
+            const opt = findActivityOption(actInput?.value || '');
+            const actId = opt?.dataset.id || '';
+            const actName = actInput?.value?.trim() || 'Kegiatan';
+            loadPackageRows(actId ? (actPackages[actId] || []) : [], `Rencana Form 1 (${actName})`);
         });
 
         applyPasteBtn?.addEventListener('click', () => {
@@ -444,14 +535,20 @@
 
             parsed.forEach((item) => {
                 const row = createRow();
-                const select = row.querySelector('[data-req-col="item"]');
+                const matched = findCatalogByName(item.name, item.spek);
+                const idInput = row.querySelector('[data-req-col="item_id"]');
+                const namaInput = row.querySelector('[data-req-col="nama"]');
+                const spekInput = row.querySelector('[data-req-col="spek"]');
+                const satuanInput = row.querySelector('[data-req-col="satuan"]');
                 const qtyInput = row.querySelector('[data-req-col="qty"]');
                 const ketInput = row.querySelector('[data-req-col="ket"]');
-                if (select) select.selectedIndex = findBestOptionIndex(select, item.name, item.spek);
+                if (idInput) idInput.value = matched ? (matched.dataset.id || '') : '';
+                if (namaInput) namaInput.value = matched ? (matched.dataset.nama || matched.value) : item.name;
+                if (spekInput) spekInput.value = item.spek || (matched?.dataset.spek && matched.dataset.spek !== '-' ? matched.dataset.spek : '');
+                if (satuanInput) satuanInput.value = item.satuan || matched?.dataset.satuan || '';
                 if (qtyInput) qtyInput.value = String(Math.max(1, item.qty));
                 if (ketInput && item.ket) ketInput.value = item.ket;
                 tbody.appendChild(row);
-                window.enhanceSelects?.(row);
             });
             updateSummary();
             if (pasteInput) pasteInput.value = '';

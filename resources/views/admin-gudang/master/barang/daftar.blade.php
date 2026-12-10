@@ -73,7 +73,7 @@
                                                 'nama' => $item->nama,
                                                 'category_id' => $item->category_id,
                                                 'unit_id' => $item->unit_id,
-                                                'location_id' => $item->location_id,
+                                                'lokasi_nama' => $item->location?->nama,
                                                 'spek' => $item->spek,
                                             ]
                                         ]) }}"
@@ -110,7 +110,11 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div><label class="block text-xs font-medium text-slate-700">Kategori *</label><select name="category_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">@foreach($categories as $c)<option value="{{ $c->id }}">{{ $c->nama }}</option>@endforeach</select></div>
             <div><label class="block text-xs font-medium text-slate-700">Satuan *</label><select name="unit_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">@foreach($units as $u)<option value="{{ $u->id }}">{{ $u->simbol }} ({{ $u->nama }})</option>@endforeach</select></div>
-            <div><label class="block text-xs font-medium text-slate-700">Lokasi Default</label><select name="location_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">@foreach($locations as $loc)<option value="{{ $loc->id }}">{{ $loc->nama }}</option>@endforeach</select></div>
+            <div>
+                <label class="block text-xs font-medium text-slate-700">Lokasi Default</label>
+                <input name="lokasi_nama" type="text" list="lokasi-list-barang" placeholder="Opsional, misal: Gudang Utama" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <datalist id="lokasi-list-barang">@foreach($locations as $loc)<option value="{{ $loc->nama }}">@endforeach</datalist>
+            </div>
         </div>
         <div><label class="block text-xs font-medium text-slate-700">Spesifikasi / Merk</label><textarea name="spek" rows="2" placeholder="Ukuran, merek, atau ciri khusus barang" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea></div>
         <div class="flex justify-end gap-2 pt-2">

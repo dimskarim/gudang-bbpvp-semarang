@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Activity;
 use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Document;
@@ -190,6 +191,82 @@ class WarehouseService
         $this->log('Data Master', 'Auto-Registrasi Barang SP', 'Menambahkan barang baru dari SP: ' . $item->nama . ' (' . $kode . ')');
 
         return $item;
+    }
+
+    /**
+     * Resolve or auto-create a Location from either an existing ID or a manually entered name.
+     */
+    public function resolveLocation(?int $locationId, ?string $locationName): Location
+    {
+        if ($locationId) {
+            $found = Location::find($locationId);
+            if ($found) {
+                return $found;
+            }
+        }
+
+        $cleanName = trim((string) $locationName) ?: 'Gudang Utama BBPVP';
+        $existing = Location::whereRaw('LOWER(nama) = ?', [strtolower($cleanName)])->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        $kode = 'LOK-' . strtoupper(substr(md5($cleanName), 0, 5));
+        while (Location::where('kode', $kode)->exists()) {
+            $kode .= rand(0, 9);
+        }
+
+        return Location::create([
+            'kode' => $kode,
+            'nama' => $cleanName,
+            'area' => 'Gudang',
+            'status' => 'aktif',
+        ]);
+    }
+
+    /**
+     * Resolve or auto-create an Activity from either an existing ID or a manually entered name.
+     */
+    public function resolveActivity(
+        ?int $activityId,
+        ?string $activityName,
+        ?string $kejuruan = null,
+        ?string $nomorSp = null,
+        ?string $pj = null
+    ): ?Activity {
+        if ($activityId) {
+            $found = Activity::find($activityId);
+            if ($found) {
+                return $found;
+            }
+        }
+
+        $cleanName = trim((string) $activityName);
+        if ($cleanName === '') {
+            return null;
+        }
+
+        $existing = Activity::whereRaw('LOWER(nama) = ?', [strtolower($cleanName)])->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        $kode = 'KEG-' . strtoupper(substr(md5($cleanName), 0, 5));
+        while (Activity::where('kode', $kode)->exists()) {
+            $kode .= rand(0, 9);
+        }
+
+        return Activity::create([
+            'kode' => $kode,
+            'nama' => $cleanName,
+            'jenis' => 'Pelatihan',
+            'kejuruan' => trim((string) $kejuruan) ?: 'Umum',
+            'tgl' => date('d M Y'),
+            'lokasi' => 'BBPVP Semarang',
+            'pj' => trim((string) $pj) ?: '-',
+            'nomor_sp' => $nomorSp ?: null,
+            'status' => 'berjalan',
+        ]);
     }
 
     /**

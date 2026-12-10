@@ -47,7 +47,7 @@
                     <tr>
                         <th class="w-16 px-5 py-3">Nomor</th>
                         <th class="px-5 py-3">Tanggal</th>
-                        <th class="px-5 py-3">Kegiatan / Keperluan</th>
+                        <th class="px-5 py-3">Kegiatan / Program</th>
                         <th class="px-5 py-3">Terpenuhi</th>
                         <th class="px-5 py-3">Status</th>
                         <th class="px-5 py-3 text-right">Aksi</th>
@@ -64,7 +64,7 @@
                         <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $req->request_date->format('d M Y') }}</td>
                         <td class="px-5 py-3.5">
                             <a href="{{ route('requests.show', ['code' => $req->code]) }}" class="font-medium text-slate-900 hover:text-brand-600">{{ $req->activity?->nama ?? $req->keperluan }}</a>
-                            <p class="text-xs text-slate-400">{{ $req->jenis === 'pelatihan' ? 'Kegiatan Pelatihan' : 'Keperluan Umum' }} - {{ $req->requester_name }} ({{ $req->bagian }})</p>
+                            <p class="text-xs text-slate-400">{{ $req->requester_name }} ({{ $req->bagian }})</p>
                         </td>
                         <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-600">{{ $totFul }} / {{ $totReq }} unit ({{ $req->items_count }} item)</td>
                         <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$req->status" /></td>

@@ -50,7 +50,8 @@ class StockController extends Controller
     {
         $data = $request->validate([
             'item_id' => ['required', 'exists:items,id'],
-            'location_id' => ['required', 'exists:locations,id'],
+            'location_id' => ['nullable', 'exists:locations,id'],
+            'lokasi_nama' => ['nullable', 'string', 'max:255'],
             'qty' => ['required', 'integer', 'min:0'],
         ]);
 
@@ -58,11 +59,16 @@ class StockController extends Controller
             return back()->withErrors(['qty' => 'Jumlah stok awal harus lebih dari 0.']);
         }
 
-        DB::transaction(function () use ($data) {
+        $locationId = $this->warehouse->resolveLocation(
+            !empty($data['location_id']) ? (int) $data['location_id'] : null,
+            $data['lokasi_nama'] ?? null
+        )->id;
+
+        DB::transaction(function () use ($data, $locationId) {
             $item = Item::findOrFail($data['item_id']);
             $this->warehouse->adjustStock(
                 (int) $data['item_id'],
-                (int) $data['location_id'],
+                $locationId,
                 (int) $data['qty'],
                 'saldo_awal',
                 'SLD-' . date('Ymd'),
@@ -80,12 +86,16 @@ class StockController extends Controller
         $data = $request->validate([
             'item_id' => ['required', 'exists:items,id'],
             'location_id' => ['nullable', 'exists:locations,id'],
+            'lokasi_nama' => ['nullable', 'string', 'max:255'],
             'direction' => ['required', 'in:add,sub'],
             'qty' => ['required', 'integer', 'min:1'],
             'reason' => ['required', 'string', 'max:255'],
         ]);
 
-        $locationId = $data['location_id'] ?? Location::value('id');
+        $locationId = $this->warehouse->resolveLocation(
+            !empty($data['location_id']) ? (int) $data['location_id'] : null,
+            $data['lokasi_nama'] ?? null
+        )->id;
         $delta = $data['direction'] === 'add' ? (int) $data['qty'] : -(int) $data['qty'];
 
         try {

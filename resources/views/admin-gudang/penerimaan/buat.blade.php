@@ -60,11 +60,15 @@
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-medium text-slate-600">Disimpan di Lokasi *</label>
-                    <select name="location_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <input type="text" name="lokasi_nama" list="lokasi-list-receipt" required
+                        value="{{ old('lokasi_nama', $locations->first()?->nama ?? 'Gudang Utama BBPVP') }}"
+                        placeholder="Ketik nama lokasi penyimpanan, misal: Gudang Utama BBPVP"
+                        class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                    <datalist id="lokasi-list-receipt">
                         @foreach($locations as $loc)
-                            <option value="{{ $loc->id }}">{{ $loc->nama }}</option>
+                            <option value="{{ $loc->nama }}">
                         @endforeach
-                    </select>
+                    </datalist>
                 </div>
             </div>
         </div>
