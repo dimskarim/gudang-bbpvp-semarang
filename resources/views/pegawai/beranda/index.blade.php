@@ -133,7 +133,7 @@ $canRequests = $authUser?->canAccessModule('requests') ?? false;
                             <span class="text-xs text-slate-400">{{ $req->request_date->format('d M Y') }}</span>
                         </div>
                         <p class="mt-0.5 truncate text-sm text-slate-700">{{ $req->keperluan }}</p>
-                        <p class="text-xs text-slate-400">{{ $req->items_count }} jenis barang @if($req->nomor_sp) | SP: {{ $req->nomor_sp }} @endif</p>
+                        <p class="text-ms text-slate-400">{{ $req->items_count }} jenis barang @if($req->nomor_sp) @endif</p>
                     </div>
                     <x-status-badge :status="$req->status" />
                 </a>

@@ -15,19 +15,19 @@
     <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
         <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between" data-filter-container="stocks-table-body">
             <input id="filter-stok-search" data-filter-search type="text" placeholder="Cari nama barang atau spesifikasi..."
-                   class="w-full rounded-lg border border-slate-200 px-3.5 py-2 text-sm placeholder-slate-400 focus:border-brand-500 focus:outline-none sm:max-w-xs">
+                class="w-full rounded-lg border border-slate-200 px-3.5 py-2 text-sm placeholder-slate-400 focus:border-brand-500 focus:outline-none sm:max-w-xs">
 
             <div class="flex flex-wrap items-center gap-2.5">
                 <select id="filter-stok-kategori" data-filter-select class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
                     <option value="">Semua Kategori</option>
                     @foreach($categories as $c)
-                        <option value="{{ $c->nama }}">{{ $c->nama }}</option>
+                    <option value="{{ $c->nama }}">{{ $c->nama }}</option>
                     @endforeach
                 </select>
                 <select id="filter-stok-lokasi" data-filter-select class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
                     <option value="">Semua Lokasi</option>
                     @foreach($locations as $loc)
-                        <option value="{{ $loc->nama }}">{{ $loc->nama }}</option>
+                    <option value="{{ $loc->nama }}">{{ $loc->nama }}</option>
                     @endforeach
                 </select>
             </div>
@@ -49,21 +49,21 @@
                 </thead>
                 <tbody id="stocks-table-body" class="divide-y divide-slate-100">
                     @foreach($balances as $s)
-                        <tr data-filter-row class="hover:bg-slate-50/60">
-                            <td class="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums text-slate-700">{{ $loop->iteration }}</td>
-                            <td class="px-5 py-3.5">
-                                <a href="{{ route('stocks.card', ['code' => $s->item->kode]) }}" class="font-medium text-slate-900 hover:text-brand-600">{{ $s->item->nama }}</a>
-                                <p class="text-xs text-slate-400">{{ $s->item->category?->nama }} - {{ $s->location?->nama }}</p>
-                            </td>
-                            <td class="px-5 py-3.5 text-slate-600">{{ $s->item->spek ?? '-' }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">{{ $s->item->unit?->simbol ?? '-' }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-right tabular-nums text-emerald-700">+{{ $s->total_in }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-right tabular-nums text-rose-600">-{{ $s->total_out }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-right tabular-nums font-semibold {{ $s->qty > 0 ? 'text-emerald-700' : 'text-slate-900' }}">{{ $s->qty }}</td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                                <a href="{{ route('stocks.card', ['code' => $s->item->kode]) }}" class="text-xs font-medium text-brand-600 hover:underline">Lihat Riwayat</a>
-                            </td>
-                        </tr>
+                    <tr data-filter-row class="hover:bg-slate-50/60">
+                        <td class="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums text-slate-700">{{ $loop->iteration }}</td>
+                        <td class="px-5 py-3.5">
+                            <a href="{{ route('stocks.card', ['code' => $s->item->kode]) }}" class="font-medium text-slate-900 hover:text-brand-600">{{ $s->item->nama }}</a>
+                            <p class="text-xs text-slate-400">{{ $s->item->category?->nama }} - {{ $s->location?->nama }}</p>
+                        </td>
+                        <td class="px-5 py-3.5 text-slate-600">{{ $s->item->spek ?? '-' }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">{{ $s->item->unit?->simbol ?? '-' }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-right text-xl font-bold tabular-nums text-emerald-700">{{ $s->total_in }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-right text-xl font-bold tabular-nums text-rose-600">{{ $s->total_out }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-right text-xl font-bold tabular-nums {{ $s->qty > 0 ? 'text-emerald-700' : 'text-slate-900' }}">{{ $s->qty }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-right">
+                            <a href="{{ route('stocks.card', ['code' => $s->item->kode]) }}" class="text-xs font-medium text-brand-600 hover:underline">Lihat Riwayat</a>
+                        </td>
+                    </tr>
                     @endforeach
                     <tr data-filter-empty class="hidden">
                         <td colspan="8" class="px-5 py-8 text-center text-sm text-slate-400">Tidak ada barang yang cocok dengan pencarian Anda.</td>
@@ -98,7 +98,10 @@
         <div><label class="block text-xs font-medium text-slate-700">Pilih Barang *</label><select name="item_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">@foreach($allItems as $it)<option value="{{ $it->id }}">{{ $it->nama }} ({{ $it->spek }}, {{ $it->unit?->simbol }})</option>@endforeach</select></div>
         <div class="grid grid-cols-3 gap-3">
             <div><label class="block text-xs font-medium text-slate-700">Lokasi *</label><select name="location_id" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">@foreach($locations as $loc)<option value="{{ $loc->id }}">{{ $loc->nama }}</option>@endforeach</select></div>
-            <div><label class="block text-xs font-medium text-slate-700">Jenis Perubahan *</label><select name="direction" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="add">Tambah Stok (+)</option><option value="sub">Kurangi Stok (-)</option></select></div>
+            <div><label class="block text-xs font-medium text-slate-700">Jenis Perubahan *</label><select name="direction" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <option value="add">Tambah Stok (+)</option>
+                    <option value="sub">Kurangi Stok (-)</option>
+                </select></div>
             <div><label class="block text-xs font-medium text-slate-700">Jumlah Selisih *</label><input name="qty" type="number" min="1" value="1" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
         </div>
         <div><label class="block text-xs font-medium text-slate-700">Alasan Penyesuaian *</label><textarea name="reason" rows="2" required placeholder="Contoh: Hasil cek fisik Desember 2026 atau kemasan rusak" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea></div>

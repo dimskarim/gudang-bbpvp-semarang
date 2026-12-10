@@ -31,7 +31,7 @@ class IssueController extends Controller
             ->latest('id')
             ->get();
 
-        return view('admin-gudang.issues.index', compact('issues'));
+        return view('admin-gudang.pengambilan.daftar', compact('issues'));
     }
 
     public function create(Request $request)
@@ -60,7 +60,7 @@ class IssueController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view('admin-gudang.issues.create', compact(
+        return view('admin-gudang.pengambilan.buat', compact(
             'nextCode',
             'openRequests',
             'selectedRequest',
@@ -236,6 +236,6 @@ class IssueController extends Controller
 
         $spelledDate = $this->warehouse->spelledIndonesianDate($issue->issue_date);
 
-        return view('admin-gudang.issues.show', compact('issue', 'spelledDate'));
+        return view('admin-gudang.pengambilan.detail', compact('issue', 'spelledDate'));
     }
 }

@@ -20,7 +20,7 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('auth.login');
+        return view('autentikasi.masuk');
     }
 
     public function login(Request $request)
@@ -104,7 +104,7 @@ class AuthController extends Controller
 
     public function showChangePassword()
     {
-        return view('auth.change-password');
+        return view('autentikasi.ubah-password');
     }
 
     public function updatePassword(Request $request)

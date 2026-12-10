@@ -25,7 +25,7 @@ class ReportController extends Controller
         $categories = Category::where('status', 'aktif')->orderBy('nama')->get();
         $suppliers = Supplier::where('status', 'aktif')->orderBy('nama')->get();
 
-        return view('admin-gudang.reports.index', compact('kategori', 'from', 'to', 'categoryFilter', 'supplierFilter', 'rows', 'categories', 'suppliers'));
+        return view('admin-gudang.laporan.daftar', compact('kategori', 'from', 'to', 'categoryFilter', 'supplierFilter', 'rows', 'categories', 'suppliers'));
     }
 
     public function exportCsv(Request $request)

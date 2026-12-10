@@ -69,7 +69,7 @@
                 </tbody>
             </table>
         </div>
-        <x-pagination :perPage="20" :from="1" :to="min(20, $logs->count())" :total="$logs->count()" />
+        <x-pagination target="audit-table-body" :perPage="20" :from="1" :to="min(20, $logs->count())" :total="$logs->count()" />
     </div>
 </div>
 

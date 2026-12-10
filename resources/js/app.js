@@ -534,7 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 );
 
                 const pages = [];
-                if (totalPages <= 7) {
+                if (totalPages <= 5) {
                     for (let p = 1; p <= totalPages; p += 1) pages.push(p);
                 } else {
                     const set = new Set([1, totalPages, state.currentPage - 1, state.currentPage, state.currentPage + 1]);

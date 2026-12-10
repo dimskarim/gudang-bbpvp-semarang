@@ -52,7 +52,7 @@
 
         @if($selectedActivity)
         <div class="border-b border-slate-100 bg-slate-50/40 px-5 py-3 text-xs text-slate-500">
-            <span>Bagian {{ $selectedActivity->kejuruan ?? '-' }} | Mengajukan: {{ $selectedActivity->pj ?? '-' }}@if($selectedActivity->nomor_sp) | No. SP: <strong class="text-slate-700">{{ $selectedActivity->nomor_sp }}</strong>@endif</span>
+            <span>Bagian {{ $selectedActivity->kejuruan ?? '-' }} | Mengajukan: {{ $selectedActivity->pj ?? '-' }}@if($selectedActivity->nomor_sp) @endif</span>
         </div>
         @endif
 

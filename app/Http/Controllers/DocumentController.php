@@ -64,7 +64,7 @@ class DocumentController extends Controller
             ? $allDocs->where('nomor_sp', $selectedSp)->values()
             : $allDocs;
 
-        return view('admin-gudang.documents.index', compact('documents', 'spSummaries', 'selectedSp', 'mandatoryTypes'));
+        return view('admin-gudang.dokumen.daftar', compact('documents', 'spSummaries', 'selectedSp', 'mandatoryTypes'));
     }
 
     public function upload(Request $request)

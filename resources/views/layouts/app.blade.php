@@ -28,7 +28,7 @@
 
         <div class="flex min-h-screen min-w-0 flex-col {{ $isPegawaiPortal ? '' : 'lg:pl-64' }} print:pl-0">
             @if($isPegawaiPortal)
-                @include('pegawai.layouts.navbar')
+                @include('pegawai.tata-letak.navbar')
             @else
                 @include('layouts.partials.topbar', ['activeRole' => $activeRole ?? 'super_admin'])
             @endif

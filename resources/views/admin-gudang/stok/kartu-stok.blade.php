@@ -51,9 +51,12 @@
                                 <td class="whitespace-nowrap px-6 py-3.5 tabular-nums text-slate-500">{{ $loop->iteration }}</td>
                                 <td class="whitespace-nowrap px-6 py-3.5 text-slate-500">{{ $m->movement_date->format('d M Y') }}</td>
                                 <td class="whitespace-nowrap px-6 py-3.5"><x-status-badge :status="$m->movement_type" /></td>
-                                <td class="whitespace-nowrap px-6 py-3.5 text-right tabular-nums font-medium text-emerald-700">{{ $m->qty_in > 0 ? '+' . $m->qty_in : '-' }}</td>
-                                <td class="whitespace-nowrap px-6 py-3.5 text-right tabular-nums font-medium text-rose-600">{{ $m->qty_out > 0 ? '-' . $m->qty_out : '-' }}</td>
-                                <td class="whitespace-nowrap px-6 py-3.5 text-right tabular-nums font-semibold text-slate-900">{{ $m->balance_after }} {{ $item->unit?->simbol }}</td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-right text-lg font-bold tabular-nums text-emerald-700">{{ $m->qty_in > 0 ? '+' . $m->qty_in : '-' }}</td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-right text-lg font-bold tabular-nums text-rose-600">{{ $m->qty_out > 0 ? '-' . $m->qty_out : '-' }}</td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-right tabular-nums text-slate-900">
+                                    <span class="text-lg font-bold">{{ $m->balance_after }}</span>
+                                    <span class="text-xs font-medium text-slate-500">{{ $item->unit?->simbol }}</span>
+                                </td>
                                 <td class="px-6 py-3.5">
                                     <p class="text-slate-700">{{ $m->description }}</p>
                                     <p class="text-xs text-slate-400">{{ $m->reference_code }} - Petugas: {{ $m->actor_name }}</p>

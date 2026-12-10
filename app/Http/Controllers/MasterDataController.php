@@ -26,7 +26,7 @@ class MasterDataController extends Controller
         $units = Unit::where('status', 'aktif')->orderBy('nama')->get();
         $locations = Location::where('status', 'aktif')->orderBy('nama')->get();
 
-        return view('admin-gudang.master.items.index', compact('items', 'categories', 'units', 'locations'));
+        return view('admin-gudang.master.barang.daftar', compact('items', 'categories', 'units', 'locations'));
     }
 
     public function storeItem(Request $request)
@@ -83,7 +83,7 @@ class MasterDataController extends Controller
         $categories = Category::orderBy('kode')->get();
         $units = Unit::orderBy('kode')->get();
 
-        return view('admin-gudang.master.categories-units.index', compact('tab', 'categories', 'units'));
+        return view('admin-gudang.master.kategori-satuan.daftar', compact('tab', 'categories', 'units'));
     }
 
     public function storeCategory(Request $request)
@@ -147,7 +147,7 @@ class MasterDataController extends Controller
     {
         $suppliers = Supplier::orderBy('kode')->get();
 
-        return view('admin-gudang.master.suppliers.index', compact('suppliers'));
+        return view('admin-gudang.master.penyedia.daftar', compact('suppliers'));
     }
 
     public function storeSupplier(Request $request)
@@ -189,7 +189,7 @@ class MasterDataController extends Controller
     {
         $employees = Employee::orderBy('id')->get();
 
-        return view('admin-gudang.master.employees.index', compact('employees'));
+        return view('admin-gudang.master.pegawai.daftar', compact('employees'));
     }
 
     public function storeEmployee(Request $request)
@@ -239,7 +239,7 @@ class MasterDataController extends Controller
     {
         $locations = Location::orderBy('kode')->get();
 
-        return view('admin-gudang.master.locations.index', compact('locations'));
+        return view('admin-gudang.master.lokasi.daftar', compact('locations'));
     }
 
     public function storeLocation(Request $request)
@@ -281,7 +281,7 @@ class MasterDataController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view('admin-gudang.master.activities.index', compact('activities', 'kajurs'));
+        return view('admin-gudang.master.kegiatan.daftar', compact('activities', 'kajurs'));
     }
 
     public function storeActivity(Request $request)

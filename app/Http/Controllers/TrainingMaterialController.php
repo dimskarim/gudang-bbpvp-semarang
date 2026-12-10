@@ -33,7 +33,7 @@ class TrainingMaterialController extends Controller
         $kajurs = Employee::where('peran', 'like', '%Kajur%')->orderBy('nama')->get();
         $bmnOperators = Employee::where('peran', 'like', '%BMN%')->orderBy('nama')->get();
 
-        return view('pegawai.training-materials.index', compact(
+        return view('pegawai.bahan-pelatihan.daftar', compact(
             'activities',
             'selectedActivity',
             'materials',
@@ -232,7 +232,7 @@ class TrainingMaterialController extends Controller
             : collect();
         $bmnOperator = Employee::where('peran', 'like', '%BMN%')->first();
 
-        return view('pegawai.training-materials.card-activity', compact('activity', 'materials', 'issues', 'spReceipts', 'bmnOperator'));
+        return view('pegawai.bahan-pelatihan.kartu-kegiatan', compact('activity', 'materials', 'issues', 'spReceipts', 'bmnOperator'));
     }
 
     public function cardItem(string $code = 'BRG-ATK-001')
@@ -241,6 +241,6 @@ class TrainingMaterialController extends Controller
         $stockQty = (int) StockBalance::where('item_id', $item->id)->sum('qty');
         $usages = ActivityMaterial::with('activity')->where('item_id', $item->id)->get();
 
-        return view('pegawai.training-materials.card-item', compact('item', 'stockQty', 'usages'));
+        return view('pegawai.bahan-pelatihan.kartu-barang', compact('item', 'stockQty', 'usages'));
     }
 }

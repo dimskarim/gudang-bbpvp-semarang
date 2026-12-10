@@ -32,12 +32,14 @@ class DashboardController extends Controller
         $user = $request->user();
         $isPanitia = $user->isPegawai();
 
+        $postedRequestStatuses = ['diajukan', 'diproses', 'sebagian', 'selesai'];
+
         $stats = [
             'total_items' => Item::where('status', 'aktif')->count(),
             'total_stock_qty' => (int) StockBalance::sum('qty'),
             'total_in_qty' => (int) StockBalance::sum('total_in'),
             'receipts_count' => Receipt::where('status', 'diposting')->count(),
-            'requests_count' => MaterialRequest::count(),
+            'requests_count' => MaterialRequest::whereIn('status', $postedRequestStatuses)->count(),
             'issues_count' => Issue::where('status', 'diposting')->count(),
             'employees_count' => Employee::where('status', 'aktif')->count(),
             'docs_ready' => Document::where('status', 'tersedia')->count(),
@@ -45,6 +47,7 @@ class DashboardController extends Controller
         ];
 
         $myRequests = MaterialRequest::withCount('items')
+            ->whereIn('status', $postedRequestStatuses)
             ->when($isPanitia, fn ($q) => $q->where(function ($sub) use ($user) {
                 $sub->where('created_by', $user->id)
                     ->orWhere('requester_name', $user->name);
@@ -55,21 +58,21 @@ class DashboardController extends Controller
             ->get();
 
         $recentTransactions = collect()
-            ->merge(Issue::with('activity')->withCount('items')->latest('issue_date')->take(3)->get()->map(fn ($i) => [
+            ->merge(Issue::with('activity')->withCount('items')->where('status', 'diposting')->latest('issue_date')->take(3)->get()->map(fn ($i) => [
                 'date' => $i->issue_date,
                 'jenis' => 'Pengambilan',
                 'ket' => ($i->activity?->nama ?? $i->bagian ?? 'Pengambilan') . ' - diserahkan ke ' . $i->pihak_pertama_nama,
                 'status' => $i->status,
                 'url' => route('issues.show', ['code' => $i->code]),
             ]))
-            ->merge(MaterialRequest::with('activity')->withCount('items')->latest('request_date')->take(3)->get()->map(fn ($r) => [
+            ->merge(MaterialRequest::with('activity')->withCount('items')->whereIn('status', $postedRequestStatuses)->latest('request_date')->take(3)->get()->map(fn ($r) => [
                 'date' => $r->request_date,
                 'jenis' => 'Permintaan',
                 'ket' => ($r->activity?->nama ?? $r->keperluan) . ' (' . $r->items_count . ' item, ' . $r->bagian . ')',
                 'status' => $r->status,
                 'url' => route('requests.show', ['code' => $r->code]),
             ]))
-            ->merge(Receipt::with('supplier')->withCount('items')->latest('receipt_date')->take(3)->get()->map(fn ($r) => [
+            ->merge(Receipt::with('supplier')->withCount('items')->where('status', 'diposting')->latest('receipt_date')->take(3)->get()->map(fn ($r) => [
                 'date' => $r->receipt_date,
                 'jenis' => 'Barang Masuk',
                 'ket' => ($r->supplier?->nama ?? 'Penyedia') . ' - ' . ($r->pekerjaan ?? $r->code) . ' (' . $r->items_count . ' item)',
@@ -81,7 +84,7 @@ class DashboardController extends Controller
             ->values();
 
         $pendingRequests = MaterialRequest::with('activity')
-            ->whereIn('status', ['diajukan', 'diproses', 'sebagian', 'selesai'])
+            ->whereIn('status', $postedRequestStatuses)
             ->latest('request_date')
             ->latest('id')
             ->take(4)
@@ -99,6 +102,7 @@ class DashboardController extends Controller
 
         if ($isPegawaiPortal) {
             $myTotalCount = MaterialRequest::query()
+                ->whereIn('status', $postedRequestStatuses)
                 ->where(fn ($sub) => $sub->where('created_by', $user->id)->orWhere('requester_name', $user->name))
                 ->count();
             $myPendingCount = MaterialRequest::query()
@@ -110,7 +114,7 @@ class DashboardController extends Controller
                 ->where('status', 'selesai')
                 ->count();
 
-            return view('pegawai.dashboard.index', compact(
+            return view('pegawai.beranda.index', compact(
                 'myRequests',
                 'activities',
                 'myTotalCount',
@@ -119,7 +123,7 @@ class DashboardController extends Controller
             ));
         }
 
-        return view('admin-gudang.dashboard.index', compact(
+        return view('admin-gudang.dasbor.index', compact(
             'periode',
             'since',
             'stats',

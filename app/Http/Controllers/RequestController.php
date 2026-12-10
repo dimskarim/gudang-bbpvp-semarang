@@ -35,7 +35,7 @@ class RequestController extends Controller
             ->latest('id')
             ->get();
 
-        return view('pegawai.requests.index', compact('requests'));
+        return view('pegawai.permintaan.daftar', compact('requests'));
     }
 
     public function create()
@@ -87,7 +87,7 @@ class RequestController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view('pegawai.requests.create', compact('nextCode', 'items', 'activities', 'spReceipts', 'spPackages', 'activityPackages', 'kajurs'));
+        return view('pegawai.permintaan.buat', compact('nextCode', 'items', 'activities', 'spReceipts', 'spPackages', 'activityPackages', 'kajurs'));
     }
 
     public function store(Request $request)
@@ -175,7 +175,7 @@ class RequestController extends Controller
             ->orWhere(fn($q) => $q->where('process_type', 'Permintaan'))
             ->get();
 
-        return view('pegawai.requests.show', compact('matRequest', 'stocks', 'documents'));
+        return view('pegawai.permintaan.detail', compact('matRequest', 'stocks', 'documents'));
     }
 
     public function submit(string $code)
