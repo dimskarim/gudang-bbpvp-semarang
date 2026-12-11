@@ -57,9 +57,16 @@
                                 <td class="px-5 py-3.5 text-slate-600">{{ $kat->deskripsi ?? '-' }}</td>
                                 <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$kat->status" /></td>
                                 <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                                    <button type="button"
-                                            data-modal-edit="{{ json_encode(['modalId' => 'modal-kategori', 'formId' => 'form-kategori', 'action' => route('master.categories.update', $kat), 'fields' => ['kode' => $kat->kode, 'nama' => $kat->nama, 'deskripsi' => $kat->deskripsi, 'status' => $kat->status]]) }}"
-                                            class="text-xs font-medium text-brand-600 hover:underline">Ubah</button>
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        <button type="button"
+                                                data-modal-edit="{{ json_encode(['modalId' => 'modal-kategori', 'formId' => 'form-kategori', 'action' => route('master.categories.update', $kat), 'fields' => ['kode' => $kat->kode, 'nama' => $kat->nama, 'deskripsi' => $kat->deskripsi, 'status' => $kat->status]]) }}"
+                                                class="tbl-btn tbl-btn-primary">Ubah</button>
+                                        <form method="POST" action="{{ route('master.categories.destroy', $kat) }}" class="inline" onsubmit="return confirm('Hapus kategori {{ $kat->nama }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="tbl-btn tbl-btn-danger">Hapus</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
@@ -84,9 +91,16 @@
                                 <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">{{ $sat->simbol }}</td>
                                 <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$sat->status" /></td>
                                 <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                                    <button type="button"
-                                            data-modal-edit="{{ json_encode(['modalId' => 'modal-satuan', 'formId' => 'form-satuan', 'action' => route('master.units.update', $sat), 'fields' => ['kode' => $sat->kode, 'nama' => $sat->nama, 'simbol' => $sat->simbol, "status" => $sat->status]]) }}"
-                                            class="text-xs font-medium text-brand-600 hover:underline">Ubah</button>
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        <button type="button"
+                                                data-modal-edit="{{ json_encode(['modalId' => 'modal-satuan', 'formId' => 'form-satuan', 'action' => route('master.units.update', $sat), 'fields' => ['kode' => $sat->kode, 'nama' => $sat->nama, 'simbol' => $sat->simbol, "status" => $sat->status]]) }}"
+                                                class="tbl-btn tbl-btn-primary">Ubah</button>
+                                        <form method="POST" action="{{ route('master.units.destroy', $sat) }}" class="inline" onsubmit="return confirm('Hapus satuan {{ $sat->nama }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="tbl-btn tbl-btn-danger">Hapus</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

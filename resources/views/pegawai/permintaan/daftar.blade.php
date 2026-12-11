@@ -7,7 +7,7 @@
 
 @section('content')
 <div class="space-y-6">
-    <x-page-header title="Permintaan Barang (Form 3)" description="Ajukan permintaan barang ke gudang berdasarkan rencana pelatihan atau kebutuhan umum. Permintaan tidak langsung memotong stok sampai barang diserahkan pada tahap berikutnya.">
+    <x-page-header title="Permintaan Barang (Form 3)" description="Ajukan permintaan barang ke gudang berdasarkan rencana pelatihan atau kebutuhan umum.">
         <x-slot:actions>
             <a href="{{ route('requests.create') }}" class="btn btn-primary">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -68,11 +68,20 @@
                         </td>
                         <td class="whitespace-nowrap px-5 py-3.5 tabular-nums text-slate-600">{{ $totFul }} / {{ $totReq }} unit ({{ $req->items_count }} item)</td>
                         <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$req->status" /></td>
-                        <td class="whitespace-nowrap px-5 py-3.5 text-right space-x-3">
-                            <a href="{{ route('requests.show', ['code' => $req->code]) }}" class="text-xs font-medium text-slate-600 hover:text-slate-900">Detail</a>
-                            @if(!$isPanitia && in_array($req->status, ['diajukan', 'diproses', 'sebagian'], true))
-                            <a href="{{ route('issues.create', ['request' => $req->code]) }}" class="text-xs font-medium text-brand-600 hover:underline">Keluarkan</a>
-                            @endif
+                        <td class="whitespace-nowrap px-5 py-3.5 text-right">
+                            <div class="inline-flex items-center justify-end gap-1.5">
+                                <a href="{{ route('requests.show', ['code' => $req->code]) }}" class="tbl-btn tbl-btn-neutral">Detail</a>
+                                @if(!$isPanitia && in_array($req->status, ['diajukan', 'diproses', 'sebagian'], true))
+                                <a href="{{ route('issues.create', ['request' => $req->code]) }}" class="tbl-btn tbl-btn-primary">Keluarkan</a>
+                                @endif
+                                @if(in_array($req->status, ['draft', 'diajukan'], true) && $totFul === 0)
+                                <form method="POST" action="{{ route('requests.destroy', ['code' => $req->code]) }}" class="inline" onsubmit="return confirm('Hapus permintaan {{ $req->code }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="tbl-btn tbl-btn-danger">Hapus</button>
+                                </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                     @empty

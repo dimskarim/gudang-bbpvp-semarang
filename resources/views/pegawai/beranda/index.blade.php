@@ -37,7 +37,7 @@ $canRequests = $authUser?->canAccessModule('requests') ?? false;
                     </a>
                     <a href="{{ route('requests.index') }}"
                         class="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20">
-                        <span>Riwayat Saya</span>
+                        <span>Riwayat Pengajuan</span>
                     </a>
                     @endif
                 </div>

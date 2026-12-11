@@ -87,24 +87,33 @@
                             </span>
                         </td>
                         <td class="px-5 py-3.5 text-slate-500">{{ $row->ket ?? '-' }}</td>
-                        <td class="whitespace-nowrap px-5 py-3.5 text-right space-x-3 print:hidden">
-                            <a href="{{ route('training-materials.card-item', ['code' => $row->item->kode]) }}" class="text-xs font-medium text-slate-500 hover:text-slate-900">Pemakaian</a>
-                            <button type="button"
-                                data-plan-edit
-                                data-modal-edit="{{ json_encode([
-                                    'modalId' => 'modal-kebutuhan-bahan',
-                                    'formId' => 'form-rencana-bahan',
-                                    'action' => route('training-materials.store-plan'),
-                                    'method' => 'POST',
-                                    'fields' => [
-                                        'kegiatan_nama' => $activity->nama,
-                                        'recorded_at' => optional($row->recorded_at)->toDateString() ?? date('Y-m-d'),
-                                        'items[0][item_id]' => $row->item_id,
-                                        'items[0][planned_qty]' => $row->planned_qty,
-                                        'items[0][ket]' => $row->ket,
-                                    ]
-                                ]) }}"
-                                class="text-xs font-medium text-brand-600 hover:underline">Ubah</button>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-right print:hidden">
+                            <div class="inline-flex items-center justify-end gap-1.5">
+                                <a href="{{ route('training-materials.card-item', ['code' => $row->item->kode]) }}" class="tbl-btn tbl-btn-neutral">Pemakaian</a>
+                                <button type="button"
+                                    data-plan-edit
+                                    data-modal-edit="{{ json_encode([
+                                        'modalId' => 'modal-kebutuhan-bahan',
+                                        'formId' => 'form-rencana-bahan',
+                                        'action' => route('training-materials.store-plan'),
+                                        'method' => 'POST',
+                                        'fields' => [
+                                            'kegiatan_nama' => $activity->nama,
+                                            'recorded_at' => optional($row->recorded_at)->toDateString() ?? date('Y-m-d'),
+                                            'items[0][item_id]' => $row->item_id,
+                                            'items[0][planned_qty]' => $row->planned_qty,
+                                            'items[0][ket]' => $row->ket,
+                                        ]
+                                    ]) }}"
+                                    class="tbl-btn tbl-btn-primary">Ubah</button>
+                                @if($row->used_qty == 0)
+                                <form method="POST" action="{{ route('training-materials.destroy-material', $row) }}" class="inline" onsubmit="return confirm('Hapus {{ $row->item->nama }} dari rencana bahan?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="tbl-btn tbl-btn-danger">Hapus</button>
+                                </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                     @empty

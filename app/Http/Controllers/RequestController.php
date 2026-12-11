@@ -236,4 +236,31 @@ class RequestController extends Controller
 
         return back()->with('success', 'Sisa permintaan ditutup dengan status ' . $newStatus . '.');
     }
+
+    public function destroy(Request $request, string $code)
+    {
+        $matRequest = MaterialRequest::with('items')->withCount('issues')->where('code', $code)->firstOrFail();
+        $user = $request->user();
+
+        if ($user && $user->isPegawai()) {
+            $isOwner = $matRequest->created_by === $user->id || $matRequest->requester_name === $user->name;
+            if (!$isOwner) {
+                abort(403, 'Anda hanya dapat menghapus permintaan milik Anda sendiri.');
+            }
+        }
+
+        $hasFulfilled = $matRequest->items->sum('fulfilled_qty') > 0;
+        if (!in_array($matRequest->status, ['draft', 'diajukan'], true) || $matRequest->issues_count > 0 || $hasFulfilled) {
+            return back()->withErrors(['request' => 'Permintaan yang sudah diproses atau memiliki pengambilan tidak dapat dihapus.']);
+        }
+
+        DB::transaction(function () use ($matRequest) {
+            $code = $matRequest->code;
+            $matRequest->items()->delete();
+            $matRequest->delete();
+            $this->warehouse->log('Permintaan Barang', 'Hapus Permintaan', 'Menghapus permintaan ' . $code);
+        });
+
+        return redirect()->route('requests.index')->with('success', 'Permintaan ' . $code . ' berhasil dihapus.');
+    }
 }

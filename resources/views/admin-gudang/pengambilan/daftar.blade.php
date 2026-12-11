@@ -60,7 +60,7 @@
                         </td>
                         <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$iss->status" /></td>
                         <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                            <a href="{{ route('issues.show', ['code' => $iss->code]) }}" class="text-xs font-medium text-brand-600 hover:underline">Detail &amp; BA</a>
+                            <a href="{{ route('issues.show', ['code' => $iss->code]) }}" class="tbl-btn tbl-btn-primary">Detail &amp; BA</a>
                         </td>
                     </tr>
                     @empty

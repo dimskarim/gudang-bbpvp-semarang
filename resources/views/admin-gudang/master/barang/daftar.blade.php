@@ -77,11 +77,11 @@
                                                 'spek' => $item->spek,
                                             ]
                                         ]) }}"
-                                        class="text-xs font-medium text-brand-600 hover:underline">Ubah</button>
-                                <form method="POST" action="{{ route('master.items.toggle', $item) }}" class="inline">
+                                        class="tbl-btn tbl-btn-primary">Ubah</button>
+                                <form method="POST" action="{{ route('master.items.toggle', $item) }}" class="inline ml-1.5">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="text-xs font-medium {{ $item->status === 'aktif' ? 'text-rose-600' : 'text-emerald-700' }} hover:underline">
+                                    <button type="submit" class="tbl-btn {{ $item->status === 'aktif' ? 'tbl-btn-danger' : 'tbl-btn-success' }}">
                                         {{ $item->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}
                                     </button>
                                 </form>

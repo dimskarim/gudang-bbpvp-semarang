@@ -93,9 +93,18 @@
                                 {{ $statusLabel }}
                             </span>
                         </td>
-                        <td class="whitespace-nowrap px-5 py-3.5 text-right space-x-3 print:hidden">
-                            <a href="{{ route('training-materials.show', ['code' => $act->kode]) }}" class="text-xs font-medium text-brand-600 hover:underline">Detail</a>
-                            <a href="{{ route('training-materials.card-activity', ['code' => $act->kode]) }}" class="text-xs font-medium text-slate-500 hover:text-slate-900">Kartu Bahan</a>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-right print:hidden">
+                            <div class="inline-flex items-center justify-end gap-1.5">
+                                <a href="{{ route('training-materials.show', ['code' => $act->kode]) }}" class="tbl-btn tbl-btn-primary">Detail</a>
+                                <a href="{{ route('training-materials.card-activity', ['code' => $act->kode]) }}" class="tbl-btn tbl-btn-neutral">Kartu Bahan</a>
+                                @if(($act->materials_sum_used_qty ?? 0) == 0)
+                                <form method="POST" action="{{ route('training-materials.destroy-activity', ['code' => $act->kode]) }}" class="inline" onsubmit="return confirm('Hapus pengajuan rencana bahan {{ $act->nama }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="tbl-btn tbl-btn-danger">Hapus</button>
+                                </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                     @empty

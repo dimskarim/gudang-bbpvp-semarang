@@ -53,6 +53,15 @@ $pct = $totalDiminta > 0 ? min(100, (int) round(($totalDipenuhi / $totalDiminta)
                         </button>
                     </form>
                     @endif
+                    @if(in_array($matRequest->status, ['draft', 'diajukan'], true) && $totalDipenuhi === 0 && $matRequest->issues->isEmpty())
+                    <form method="POST" action="{{ route('requests.destroy', ['code' => $matRequest->code]) }}" class="inline" onsubmit="return confirm('Hapus permintaan {{ $matRequest->code }}?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-300/60 bg-rose-500/20 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-500/40">
+                            Hapus
+                        </button>
+                    </form>
+                    @endif
                 </div>
             </div>
         </div>
@@ -74,6 +83,13 @@ $pct = $totalDiminta > 0 ? min(100, (int) round(($totalDipenuhi / $totalDiminta)
             </form>
             @elseif(in_array($matRequest->status, ['diajukan', 'diproses', 'sebagian'], true))
             <a href="{{ route('issues.create', ['request' => $matRequest->code]) }}" class="btn btn-primary print:hidden">Serahkan &amp; Buat BA</a>
+            @endif
+            @if(in_array($matRequest->status, ['draft', 'diajukan'], true) && $totalDipenuhi === 0 && $matRequest->issues->isEmpty())
+            <form method="POST" action="{{ route('requests.destroy', ['code' => $matRequest->code]) }}" class="inline print:hidden" onsubmit="return confirm('Hapus permintaan {{ $matRequest->code }}?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-danger">Hapus</button>
+            </form>
             @endif
         </x-slot:actions>
     </x-page-header>

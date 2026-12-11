@@ -76,6 +76,19 @@ class AdminController extends Controller
         return back()->with('success', 'Password akun ' . $user->username . ' berhasil direset menjadi "password".');
     }
 
+    public function destroyUser(Request $request, User $user)
+    {
+        if ($request->user()?->id === $user->id) {
+            return back()->withErrors(['user' => 'Anda tidak dapat menghapus akun yang sedang digunakan login.']);
+        }
+
+        $username = $user->username;
+        $user->delete();
+        $this->warehouse->log('Akun & Hak Akses', 'Hapus Akun', 'Menghapus akun pengguna ' . $username);
+
+        return back()->with('success', 'Akun ' . $username . ' berhasil dihapus.');
+    }
+
     public function savePermissions(Request $request)
     {
         $matrix = $request->input('permissions', []);

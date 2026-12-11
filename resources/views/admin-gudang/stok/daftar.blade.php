@@ -61,7 +61,7 @@
                         <td class="whitespace-nowrap px-5 py-3.5 text-right text-xl font-bold tabular-nums text-rose-600">{{ $s->total_out }}</td>
                         <td class="whitespace-nowrap px-5 py-3.5 text-right text-xl font-bold tabular-nums {{ $s->qty > 0 ? 'text-emerald-700' : 'text-slate-900' }}">{{ $s->qty }}</td>
                         <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                            <a href="{{ route('stocks.card', ['code' => $s->item->kode]) }}" class="text-xs font-medium text-brand-600 hover:underline">Lihat Riwayat</a>
+                            <a href="{{ route('stocks.card', ['code' => $s->item->kode]) }}" class="tbl-btn tbl-btn-primary">Lihat Riwayat</a>
                         </td>
                     </tr>
                     @endforeach

@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-lg space-y-6">
-    <x-page-header title="Ubah Password" description="Perbarui kata sandi akun Anda secara mandiri dan berkala." />
+    <x-page-header title="Ubah Password" :center="true" />
 
     <div class="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
         <div class="mb-5 flex items-center gap-3 rounded-xl border border-blue-100 bg-brand-50/50 px-4 py-3 text-xs text-brand-800">

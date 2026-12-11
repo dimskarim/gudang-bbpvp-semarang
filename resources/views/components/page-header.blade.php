@@ -1,6 +1,6 @@
-@props(['title', 'description' => null])
+@props(['title', 'description' => null, 'center' => false])
 
-<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+<div class="flex flex-col gap-3 {{ $center ? 'items-center text-center' : 'sm:flex-row sm:items-center sm:justify-between' }}">
     <div>
         <h2 class="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">{{ $title }}</h2>
         @if($description)

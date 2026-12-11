@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Employee;
 use App\Models\Item;
 use App\Models\Location;
+use App\Models\Receipt;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Services\WarehouseService;
@@ -243,5 +244,50 @@ class MasterDataController extends Controller
         $this->warehouse->log('Data Master', 'Ubah Pegawai', 'Memperbarui pegawai ' . $employee->nama);
 
         return back()->with('success', 'Data pegawai ' . $employee->nama . ' berhasil diperbarui.');
+    }
+
+    public function destroyCategory(Category $category)
+    {
+        if (Item::where('category_id', $category->id)->exists()) {
+            return back()->withErrors(['category' => 'Kategori ' . $category->nama . ' masih digunakan oleh data barang.']);
+        }
+        $nama = $category->nama;
+        $category->delete();
+        $this->warehouse->log('Data Master', 'Hapus Kategori', 'Menghapus kategori ' . $nama);
+
+        return back()->with('success', 'Kategori ' . $nama . ' berhasil dihapus.');
+    }
+
+    public function destroyUnit(Unit $unit)
+    {
+        if (Item::where('unit_id', $unit->id)->exists()) {
+            return back()->withErrors(['unit' => 'Satuan ' . $unit->nama . ' masih digunakan oleh data barang.']);
+        }
+        $nama = $unit->nama;
+        $unit->delete();
+        $this->warehouse->log('Data Master', 'Hapus Satuan', 'Menghapus satuan ' . $nama);
+
+        return back()->with('success', 'Satuan ' . $nama . ' berhasil dihapus.');
+    }
+
+    public function destroySupplier(Supplier $supplier)
+    {
+        if (Receipt::where('supplier_id', $supplier->id)->exists()) {
+            return back()->withErrors(['supplier' => 'Penyedia ' . $supplier->nama . ' sudah memiliki riwayat penerimaan barang.']);
+        }
+        $nama = $supplier->nama;
+        $supplier->delete();
+        $this->warehouse->log('Data Master', 'Hapus Penyedia', 'Menghapus penyedia ' . $nama);
+
+        return back()->with('success', 'Penyedia ' . $nama . ' berhasil dihapus.');
+    }
+
+    public function destroyEmployee(Employee $employee)
+    {
+        $nama = $employee->nama;
+        $employee->delete();
+        $this->warehouse->log('Data Master', 'Hapus Pegawai', 'Menghapus pegawai ' . $nama);
+
+        return back()->with('success', 'Data pegawai ' . $nama . ' berhasil dihapus.');
     }
 }

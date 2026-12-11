@@ -143,4 +143,24 @@ class DocumentController extends Controller
 
         return Storage::disk('public')->download($document->file_path, $document->file_name ?? basename($document->file_path));
     }
+
+    public function destroyFile(Document $document)
+    {
+        if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
+            Storage::disk('public')->delete($document->file_path);
+        }
+
+        $oldName = $document->file_name;
+        $document->update([
+            'status' => 'belum_tersedia',
+            'file_name' => null,
+            'file_path' => null,
+            'uploaded_by' => null,
+            'uploaded_at' => null,
+        ]);
+
+        $this->warehouse->log('Dokumen Administrasi', 'Hapus Berkas', 'Menghapus file ' . ($oldName ?? $document->doc_type) . ' dari checklist SP ' . ($document->nomor_sp ?? '-'));
+
+        return back()->with('success', 'File dokumen berhasil dihapus dari slot checklist.');
+    }
 }

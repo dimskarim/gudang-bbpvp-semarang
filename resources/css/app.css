@@ -77,6 +77,30 @@
         @apply bg-gradient-to-b from-amber-500 to-amber-600 text-white shadow-sm shadow-amber-600/20 hover:from-amber-600 hover:to-amber-700 focus-visible:ring-amber-500;
     }
 
+    .tbl-btn {
+        @apply inline-flex items-center justify-center rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors duration-150 active:scale-[0.98];
+    }
+
+    .tbl-btn-neutral {
+        @apply border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900;
+    }
+
+    .tbl-btn-primary {
+        @apply border-brand-200 bg-brand-50/70 text-brand-700 hover:border-brand-300 hover:bg-brand-100;
+    }
+
+    .tbl-btn-amber {
+        @apply border-amber-200 bg-amber-50/70 text-amber-700 hover:border-amber-300 hover:bg-amber-100;
+    }
+
+    .tbl-btn-danger {
+        @apply border-rose-200 bg-rose-50/70 text-rose-700 hover:border-rose-300 hover:bg-rose-100;
+    }
+
+    .tbl-btn-success {
+        @apply border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100;
+    }
+
     .excel-grid thead {
         @apply bg-slate-100 text-slate-700;
     }

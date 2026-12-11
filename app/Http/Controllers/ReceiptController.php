@@ -294,4 +294,21 @@ class ReceiptController extends Controller
 
         return back()->with('success', 'Koreksi penerimaan disimpan dan Kartu Stok diperbarui.');
     }
+
+    public function destroy(string $code)
+    {
+        $receipt = Receipt::where('code', $code)->firstOrFail();
+        if ($receipt->status !== 'draft') {
+            return back()->withErrors(['receipt' => 'Transaksi penerimaan yang sudah diposting tidak dapat dihapus langsung. Gunakan menu Koreksi.']);
+        }
+
+        DB::transaction(function () use ($receipt) {
+            $code = $receipt->code;
+            $receipt->items()->delete();
+            $receipt->delete();
+            $this->warehouse->log('Barang Masuk', 'Hapus Draft Penerimaan', 'Menghapus draft penerimaan ' . $code);
+        });
+
+        return redirect()->route('receipts.index')->with('success', 'Draft penerimaan ' . $code . ' berhasil dihapus.');
+    }
 }

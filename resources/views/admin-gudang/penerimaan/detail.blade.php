@@ -20,6 +20,11 @@
                     @csrf
                     <button type="submit" class="btn btn-primary">Posting &amp; Masuk Stok</button>
                 </form>
+                <form method="POST" action="{{ route('receipts.destroy', ['code' => $receipt->code]) }}" class="inline print:hidden" onsubmit="return confirm('Hapus draft penerimaan {{ $receipt->code }}?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger">Hapus Draft</button>
+                </form>
             @else
                 <button type="button" data-modal-open="modal-koreksi-penerimaan" class="btn btn-secondary print:hidden">Koreksi</button>
                 <a href="{{ route('requests.create') }}" class="btn btn-primary print:hidden">Buat Permintaan</a>

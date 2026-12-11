@@ -91,15 +91,22 @@
                                     -
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap px-5 py-3.5 text-right space-x-3">
+                            <td class="whitespace-nowrap px-5 py-3.5 text-right">
+                                <div class="inline-flex items-center justify-end gap-1.5">
                                 @if($d->file_path)
-                                    <a href="{{ route('documents.download', $d) }}" class="text-xs font-medium text-slate-600 hover:text-slate-900">Unduh</a>
+                                    <a href="{{ route('documents.download', $d) }}" class="tbl-btn tbl-btn-neutral">Unduh</a>
+                                    <form method="POST" action="{{ route('documents.destroy-file', $d) }}" class="inline" onsubmit="return confirm('Hapus file berkas {{ $d->doc_type }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="tbl-btn tbl-btn-danger">Hapus</button>
+                                    </form>
                                 @endif
                                 @if($d->status !== 'tidak_wajib')
                                     <button type="button"
                                             data-modal-edit="{{ json_encode(['modalId' => 'modal-upload-dokumen', 'formId' => 'form-upload-dokumen', 'action' => route('documents.upload'), 'method' => 'POST', 'fields' => ['document_id' => $d->id, 'nomor_sp' => $d->nomor_sp, 'title' => $d->title, 'doc_type' => $d->doc_type, 'notes' => $d->notes]]) }}"
-                                            class="text-xs font-medium text-brand-600 hover:underline">{{ $d->file_name ? 'Ganti' : 'Upload' }}</button>
+                                            class="tbl-btn tbl-btn-primary">{{ $d->file_name ? 'Ganti' : 'Upload' }}</button>
                                 @endif
+                                </div>
                             </td>
                         </tr>
                     @endforeach

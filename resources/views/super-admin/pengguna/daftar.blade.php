@@ -49,14 +49,23 @@
                                 <td class="px-5 py-3.5 text-slate-700">{{ $u->name }}</td>
                                 <td class="px-5 py-3.5 text-slate-600">{{ $u->roleLabel() }}</td>
                                 <td class="px-5 py-3.5"><x-status-badge :status="$u->status" /></td>
-                                <td class="px-5 py-3.5 text-right space-x-3">
-                                    <button type="button"
-                                            data-modal-edit="{{ json_encode(['modalId' => 'modal-user', 'formId' => 'form-user', 'action' => route('admin.users.update', $u), 'fields' => ['username' => $u->username, 'name' => $u->name, 'role' => $u->role, 'status' => $u->status]]) }}"
-                                            class="text-xs font-medium text-brand-600 hover:underline">Ubah</button>
-                                    <form method="POST" action="{{ route('admin.users.reset', $u) }}" class="inline">
-                                        @csrf
-                                        <button type="submit" class="text-xs font-medium text-amber-700 hover:underline">Reset Password</button>
-                                    </form>
+                                <td class="px-5 py-3.5 text-right">
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        <button type="button"
+                                                data-modal-edit="{{ json_encode(['modalId' => 'modal-user', 'formId' => 'form-user', 'action' => route('admin.users.update', $u), 'fields' => ['username' => $u->username, 'name' => $u->name, 'role' => $u->role, 'status' => $u->status]]) }}"
+                                                class="tbl-btn tbl-btn-primary">Ubah</button>
+                                        <form method="POST" action="{{ route('admin.users.reset', $u) }}" class="inline">
+                                            @csrf
+                                            <button type="submit" class="tbl-btn tbl-btn-amber">Reset Password</button>
+                                        </form>
+                                        @if(($authUser?->id ?? null) !== $u->id)
+                                        <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="inline" onsubmit="return confirm('Hapus akun {{ $u->username }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="tbl-btn tbl-btn-danger">Hapus</button>
+                                        </form>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

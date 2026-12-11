@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl space-y-6">
-    <x-page-header title="Ajukan Permintaan Barang">
+    <x-page-header title="Formulir Usulan Kebutuhan Barang">
         <x-slot:actions>
             <a href="{{ route('requests.index') }}" class="btn btn-secondary">
                 <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -81,16 +81,16 @@
                     </select>
                 </div>
                 <div>
-                    <label for="request-sp-select" class="block text-xs font-semibold text-slate-600">Referensi Nomor SP <span class="font-normal text-slate-400">(Opsional)</span></label>
-                    <select name="nomor_sp" id="request-sp-select"
-                        data-searchable="true"
-                        data-search-placeholder="Cari nomor SP atau pekerjaan..."
+                    <label for="request-sp-input" class="block text-xs font-semibold text-slate-600">Referensi Nomor SP <span class="font-normal text-slate-400">(Opsional)</span></label>
+                    <input type="text" name="nomor_sp" id="request-sp-input" list="sp-list-request"
+                        value="{{ old('nomor_sp') }}"
+                        placeholder="Ketik nomor SP jika ada, atau kosongkan..."
                         class="{{ $inputClass }}">
-                        <option value="">Tidak terikat SP tertentu / Stok Umum</option>
+                    <!-- <datalist id="sp-list-request">
                         @foreach($spReceipts as $spRow)
-                        <option value="{{ $spRow->nomor_sp }}" data-bagian="{{ $spRow->bagian }}" @selected(old('nomor_sp')===$spRow->nomor_sp)>{{ $spRow->nomor_sp }} - {{ $spRow->pekerjaan }}</option>
+                        <option value="{{ $spRow->nomor_sp }}" data-bagian="{{ $spRow->bagian }}">{{ $spRow->pekerjaan }}</option>
                         @endforeach
-                    </select>
+                    </datalist> -->
                 </div>
 
                 <div id="kegiatan-wrapper" class="sm:col-span-2">
@@ -99,11 +99,11 @@
                         value="{{ old('kegiatan_nama', $activities->first()?->nama ?? '') }}"
                         placeholder="Ketik nama kegiatan pelatihan..."
                         class="{{ $inputClass }}">
-                    <datalist id="kegiatan-list-request">
+                    <!-- <datalist id="kegiatan-list-request">
                         @foreach($activities as $act)
                         <option value="{{ $act->nama }}" data-id="{{ $act->id }}" data-sp="{{ $act->nomor_sp ?? '' }}" data-bagian="{{ $act->kejuruan ?? '' }}"></option>
                         @endforeach
-                    </datalist>
+                    </datalist> -->
                 </div>
 
                 <div class="sm:col-span-2">
@@ -143,7 +143,6 @@
                             <th class="w-12 border-r border-slate-300 px-2.5 py-2.5 text-center">No</th>
                             <th class="min-w-[220px] border-r border-slate-300 px-3 py-2.5">Nama Barang</th>
                             <th class="min-w-[170px] border-r border-slate-300 px-3 py-2.5">Spesifikasi</th>
-                            <th class="w-28 border-r border-slate-300 px-3 py-2.5 text-right">Stok Gudang</th>
                             <th class="w-32 border-r border-slate-300 px-3 py-2.5 text-right">Jumlah Diminta</th>
                             <th class="w-24 border-r border-slate-300 px-3 py-2.5 text-center">Satuan</th>
                             <th class="min-w-[150px] border-r border-slate-300 px-3 py-2.5">Ket</th>
@@ -166,9 +165,8 @@
                                 <input data-req-col="spek" name="items[0][spek]" type="text" placeholder="Opsional"
                                     class="w-full border-0 bg-transparent px-3 py-2 text-xs text-slate-700 placeholder-slate-400 focus:bg-brand-50/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500/30">
                             </td>
-                            <td data-req-col="stok" class="border-r border-slate-200 bg-slate-50/30 px-3 py-2 text-right tabular-nums text-xs font-semibold text-slate-400">-</td>
                             <td class="border-r border-slate-200 p-0">
-                                <input data-req-col="qty" name="items[0][requested_qty]" type="number" min="1" value="1" required
+                                <input data-req-col="qty" name="items[0][requested_qty]" type="number" min="0" value="0" required
                                     class="w-full border-0 bg-transparent px-3 py-2 text-right text-sm font-medium tabular-nums text-slate-900 focus:bg-brand-50/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500/30">
                             </td>
                             <td class="border-r border-slate-200 p-0">
@@ -188,16 +186,6 @@
                             </td>
                         </tr>
                     </tbody>
-                    <datalist id="request-items-datalist">
-                        @foreach($items as $it)
-                        <option value="{{ $it->nama }}"
-                            data-id="{{ $it->id }}"
-                            data-nama="{{ $it->nama }}"
-                            data-spek="{{ $it->spek }}"
-                            data-satuan="{{ $it->unit?->simbol }}"
-                            data-stok="{{ $it->available_stock }}"></option>
-                        @endforeach
-                    </datalist>
                     <tfoot class="border-t border-slate-300 bg-slate-50 text-xs font-semibold text-slate-700">
                         <tr>
                             <td colspan="4" class="border-r border-slate-200 px-3 py-2 text-right">Total (<span id="req-total-rows">1</span> item)</td>
@@ -211,12 +199,11 @@
 
         <div class="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/60 px-6 py-4">
             <a href="{{ route('requests.index') }}" class="btn btn-secondary">Batal</a>
-            <button type="submit" name="submit_action" value="draft" class="btn btn-soft">Simpan Draft</button>
             <button type="submit" name="submit_action" value="submit" class="btn btn-primary">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                 </svg>
-                <span>Kirim Permintaan</span>
+                <span>Kirim</span>
             </button>
         </div>
     </form>
@@ -486,26 +473,29 @@
             if (!target || !actDatalist) return null;
             return Array.from(actDatalist.options).find((o) => o.value.trim().toLowerCase() === target) || null;
         };
-        const spSelect = document.getElementById('request-sp-select');
+        const spInput = document.getElementById('request-sp-input');
+        const spDatalist = document.getElementById('sp-list-request');
+        const findSpOption = (val) => {
+            const target = String(val || '').trim().toLowerCase();
+            if (!target || !spDatalist) return null;
+            return Array.from(spDatalist.options).find((o) => o.value.trim().toLowerCase() === target) || null;
+        };
         const bagianInput = document.querySelector('input[name="bagian"]');
         actInput?.addEventListener('change', () => {
             const opt = findActivityOption(actInput.value);
             const sp = opt?.dataset.sp || '';
             const bag = opt?.dataset.bagian || '';
             if (bagianInput && bag) bagianInput.value = bag;
-            if (spSelect && sp) {
-                const idx = Array.from(spSelect.options).findIndex((o) => o.value === sp);
-                if (idx >= 0) {
-                    spSelect.selectedIndex = idx;
-                    spSelect.dispatchEvent(new Event('change'));
-                }
+            if (spInput && sp) {
+                spInput.value = sp;
+                spInput.dispatchEvent(new Event('change'));
             }
         });
-        spSelect?.addEventListener('change', () => {
-            const opt = spSelect.options[spSelect.selectedIndex];
+        spInput?.addEventListener('change', () => {
+            const opt = findSpOption(spInput.value);
             const bag = opt?.dataset.bagian || '';
             if (bagianInput && bag) bagianInput.value = bag;
-            const spCode = spSelect.value;
+            const spCode = spInput.value.trim();
             const isDefaultSingleRow = tbody.querySelectorAll('tr').length === 1;
             if (spCode && spPackages[spCode] && isDefaultSingleRow) {
                 loadPackageRows(spPackages[spCode], `Paket SP ${spCode}`);
@@ -513,9 +503,9 @@
         });
 
         document.getElementById('load-sp-package-btn')?.addEventListener('click', () => {
-            const spCode = spSelect?.value || '';
+            const spCode = spInput?.value.trim() || '';
             if (!spCode) {
-                if (packageHint) packageHint.textContent = 'Pilih Referensi Nomor SP terlebih dahulu untuk memuat barang paket SP.';
+                if (packageHint) packageHint.textContent = 'Isi Referensi Nomor SP terlebih dahulu untuk memuat barang paket SP.';
                 return;
             }
             loadPackageRows(spPackages[spCode] || [], `Paket SP ${spCode}`);

@@ -47,9 +47,16 @@
                                 <span class="block text-xs text-slate-400">{{ $sup->email ?? '-' }}</span>
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                                <button type="button"
-                                        data-modal-edit="{{ json_encode(['modalId' => 'modal-penyedia', 'formId' => 'form-penyedia', 'action' => route('master.suppliers.update', $sup), 'fields' => ['kode' => $sup->kode, 'kontak' => $sup->kontak, 'nama' => $sup->nama, 'telp' => $sup->telp, 'email' => $sup->email, 'alamat' => $sup->alamat, 'ket' => $sup->ket]]) }}"
-                                        class="text-xs font-medium text-brand-600 hover:underline">Ubah</button>
+                                <div class="inline-flex items-center justify-end gap-1.5">
+                                    <button type="button"
+                                            data-modal-edit="{{ json_encode(['modalId' => 'modal-penyedia', 'formId' => 'form-penyedia', 'action' => route('master.suppliers.update', $sup), 'fields' => ['kode' => $sup->kode, 'kontak' => $sup->kontak, 'nama' => $sup->nama, 'telp' => $sup->telp, 'email' => $sup->email, 'alamat' => $sup->alamat, 'ket' => $sup->ket]]) }}"
+                                            class="tbl-btn tbl-btn-primary">Ubah</button>
+                                    <form method="POST" action="{{ route('master.suppliers.destroy', $sup) }}" class="inline" onsubmit="return confirm('Hapus penyedia {{ $sup->nama }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="tbl-btn tbl-btn-danger">Hapus</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @endforeach

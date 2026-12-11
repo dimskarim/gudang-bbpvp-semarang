@@ -59,7 +59,7 @@
                                         data-audit-before="{{ json_encode($log->before_data) }}"
                                         data-audit-after="{{ json_encode($log->after_data) }}"
                                         data-audit-desc="{{ $log->description }}"
-                                        class="audit-detail-btn text-xs font-medium text-brand-600 hover:underline">Lihat Perubahan</button>
+                                        class="audit-detail-btn tbl-btn tbl-btn-neutral">Lihat Perubahan</button>
                             </td>
                         </tr>
                     @endforeach

@@ -293,4 +293,41 @@ class TrainingMaterialController extends Controller
 
         return view('pegawai.bahan-pelatihan.kartu-barang', compact('item', 'stockQty', 'usages'));
     }
+
+    public function destroyMaterial(ActivityMaterial $material)
+    {
+        if ($material->used_qty > 0) {
+            return back()->withErrors(['material' => 'Bahan yang sudah memiliki riwayat pengambilan tidak dapat dihapus.']);
+        }
+
+        $activityCode = $material->activity?->kode;
+        $itemName = $material->item?->nama ?? 'barang';
+        $material->delete();
+        $this->warehouse->log('Kegiatan & Bahan', 'Hapus Rencana Bahan', 'Menghapus item ' . $itemName . ' dari Form 1');
+
+        return redirect()
+            ->route('training-materials.show', ['code' => $activityCode])
+            ->with('success', 'Item ' . $itemName . ' berhasil dihapus dari rencana bahan.');
+    }
+
+    public function destroyActivity(string $code)
+    {
+        $activity = Activity::where('kode', $code)->firstOrFail();
+        $hasUsed = ActivityMaterial::where('activity_id', $activity->id)->where('used_qty', '>', 0)->exists();
+        $hasRequests = \App\Models\MaterialRequest::where('activity_id', $activity->id)->exists();
+        $hasIssues = Issue::where('activity_id', $activity->id)->exists();
+
+        if ($hasUsed || $hasRequests || $hasIssues) {
+            return back()->withErrors(['activity' => 'Pengajuan kegiatan yang sudah terhubung ke permintaan/pengambilan tidak dapat dihapus.']);
+        }
+
+        $nama = $activity->nama;
+        DB::transaction(function () use ($activity) {
+            ActivityMaterial::where('activity_id', $activity->id)->delete();
+            $activity->delete();
+        });
+        $this->warehouse->log('Kegiatan & Bahan', 'Hapus Pengajuan Rencana', 'Menghapus pengajuan rencana bahan ' . $nama);
+
+        return redirect()->route('training-materials.index')->with('success', 'Pengajuan rencana bahan ' . $nama . ' berhasil dihapus.');
+    }
 }

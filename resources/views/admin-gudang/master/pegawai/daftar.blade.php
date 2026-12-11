@@ -65,9 +65,16 @@
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5"><x-status-badge :status="$emp->status" /></td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                                <button type="button"
-                                        data-modal-edit="{{ json_encode(['modalId' => 'modal-pegawai', 'formId' => 'form-pegawai', 'action' => route('master.employees.update', $emp), 'fields' => ['nip' => $emp->nip, 'golongan' => $emp->golongan, 'nama' => $emp->nama, 'jabatan' => $emp->jabatan, 'unit' => $emp->unit, 'peran' => $emp->peran, 'status' => $emp->status, 'telp' => $emp->telp]]) }}"
-                                        class="text-xs font-medium text-brand-600 hover:underline">Ubah</button>
+                                <div class="inline-flex items-center justify-end gap-1.5">
+                                    <button type="button"
+                                            data-modal-edit="{{ json_encode(['modalId' => 'modal-pegawai', 'formId' => 'form-pegawai', 'action' => route('master.employees.update', $emp), 'fields' => ['nip' => $emp->nip, 'golongan' => $emp->golongan, 'nama' => $emp->nama, 'jabatan' => $emp->jabatan, 'unit' => $emp->unit, 'peran' => $emp->peran, 'status' => $emp->status, 'telp' => $emp->telp]]) }}"
+                                            class="tbl-btn tbl-btn-primary">Ubah</button>
+                                    <form method="POST" action="{{ route('master.employees.destroy', $emp) }}" class="inline" onsubmit="return confirm('Hapus data pegawai {{ $emp->nama }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="tbl-btn tbl-btn-danger">Hapus</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @endforeach
